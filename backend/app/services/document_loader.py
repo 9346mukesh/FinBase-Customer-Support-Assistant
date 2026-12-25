@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pymupdf
 from langchain_core.documents import Document
-
+from app.services.preprocessing import clean_text as preprocess_text
 
 DATA_DIRECTORY = Path(__file__).resolve().parents[2] / "data"
 
@@ -103,7 +103,7 @@ def _format_table(
             fields.append(f"{header}: {value or '[blank]'}")
 
         if fields:
-            table_lines.append("\n".join(fields))
+            table_lines.append(preprocess_text("\n".join(fields)))
 
     return "\n\n".join(table_lines)
 
@@ -140,8 +140,7 @@ def _extract_page_text_without_tables(
             if line_text:
                 text_lines.append(clean_text(line_text))
 
-    return "\n".join(text_lines).strip()
-
+    return preprocess_text("\n".join(text_lines))
 
 def extract_tables(
     page: pymupdf.Page,
