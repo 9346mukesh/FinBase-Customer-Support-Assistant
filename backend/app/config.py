@@ -1,0 +1,36 @@
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    # Embedding configuration
+    embedding_model_name: str
+    embedding_model_revision: str
+    embedding_batch_size: int = Field(gt=0)
+
+    # ChromaDB configuration
+    chroma_persist_directory: Path = BACKEND_DIR / "vector_store"
+    chroma_collection_name: str = "fintech_knowledge_base"
+    vector_store_batch_size: int = Field(default=100, gt=0)
+
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a cached application settings instance."""
+    return Settings()
