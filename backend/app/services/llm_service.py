@@ -328,41 +328,37 @@ class LLMService:
         """
         Select only chunks identified as supporting the assessment.
 
-        Context indices are one-based. Invalid indices cause
-        an empty selection so unsupported references are excluded.
+        Context indices are one-based. Invalid, duplicate, or
+        out-of-range indices cause an empty selection.
         """
 
         if assessment.status == "INSUFFICIENT_EVIDENCE":
             return []
 
-        if not assessment.relevant_context_indices:
-            return []
+        indices = assessment.relevant_context_indices
 
-        selected_indices = set(assessment.relevant_context_indices)
+        if not indices:
+            return []
 
         if any(
-            index < 1 or index > len(chunks)
-            for index in selected_indices
+            not isinstance(index, int) or isinstance(index, bool)
+            for index in indices
         ):
             return []
+
+        if len(set(indices)) != len(indices):
+            return []
+
+        if any(index < 1 or index > len(chunks) for index in indices):
+            return []
+
+        selected_indices = set(indices)
 
         return [
             chunk
             for index, chunk in enumerate(chunks, start=1)
             if index in selected_indices
         ]
-
-
-        if any(
-            not isinstance(index, int) or isinstance(index, bool)
-            for index in assessment.relevant_context_indices
-        ):
-            return []
-
-        if len(set(assessment.relevant_context_indices)) != len(
-            assessment.relevant_context_indices
-        ):
-            return []
 
     def generate_answer(
         self,

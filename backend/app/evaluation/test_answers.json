@@ -1,0 +1,117 @@
+
+[
+  {
+    "id": "RET-001",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "₹1,000"
+    ],
+    "expected_references": [
+      {"source": "sample_1.pdf", "page": 1}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "T+2",
+      "business days"
+    ],
+    "expected_references": [
+        {"source": "sample_2.pdf", "page": 20},
+        {"source": "sample_2.pdf", "page": 22}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "₹999",
+      "18% GST"
+    ],
+    "expected_references": [
+      {"source": "sample_3.pdf", "page": 16},
+      {"source": "sample_3.pdf", "page": 2}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-004",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "Aadhaar",
+      "PAN",
+      "Passport",
+      "Driving License",
+      "Voter ID"
+    ],
+    "expected_references": [
+      {"source": "sample_6.pdf", "page": 15},
+      {"source": "sample_6.pdf", "page": 2}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-005",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "10.49%",
+      "11.99%",
+      "12.00%",
+      "13.99%"
+    ],
+    "expected_references": [
+      {"source": "sample_5.pdf", "page": 2}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-006",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "does not charge",
+      "P2P",
+      "P2M"
+    ],
+    "expected_references": [
+      {"source": "sample_2.pdf", "page": 13}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-007",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer_facts": [
+      "Cryptocurrency",
+      "Agricultural Property Loans",
+      "Speculative Intraday Tips"
+    ],
+    "expected_references": [
+    {"source": "sample_1.pdf", "page": 8},
+    {"source": "sample_1.pdf", "page": 19}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-008",
+    "expected_outcome": "EXPLICITLY_UNSUPPORTED",
+    "expected_answer_facts": [
+      "cryptocurrency trading",
+      "does not offer"
+    ],
+    "expected_references": [
+      {"source": "sample_1.pdf", "page": 19},
+      {"source": "sample_1.pdf", "page": 8}
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "RET-009",
+    "expected_outcome": "NOT_FOUND",
+    "expected_answer_facts": [],
+    "expected_references": [],
+    "expected_abstained": true
+  }
+]
