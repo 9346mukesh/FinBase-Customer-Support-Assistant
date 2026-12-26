@@ -1,0 +1,146 @@
+[
+    {
+        "id": "RET-001",
+        "query": "What is the minimum amount required to open a FinBase Fixed Deposit?",
+        "expected_sources": [
+            "sample_1.pdf"
+        ],
+        "expected_pages": [
+            1
+        ],
+        "required_terms": [
+            "₹1,000"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-002",
+        "query": "How long does a delayed UPI refund take?",
+        "expected_sources": [
+            "sample_2.pdf"
+        ],
+        "expected_pages": [
+            20
+        ],
+        "required_terms": [
+            "T+2",
+            "business days"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-003",
+        "query": "What is the annual membership fee for the FinBase Luxe credit card?",
+        "expected_sources": [
+            "sample_3.pdf"
+        ],
+        "expected_pages": [
+            16,
+            2
+        ],
+        "required_terms": [
+            "₹999",
+            "18% GST"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-004",
+        "query": "Which identity documents are accepted as Officially Valid Documents for KYC?",
+        "expected_sources": [
+            "sample_6.pdf"
+        ],
+        "expected_pages": [
+            15,
+            2
+        ],
+        "required_terms": [
+            "Aadhaar",
+            "PAN",
+            "Passport",
+            "Driving License",
+            "Voter ID"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-005",
+        "query": "What is the interest rate range for a personal loan based on CIBIL score?",
+        "expected_sources": [
+            "sample_5.pdf"
+        ],
+        "expected_pages": [
+            2
+        ],
+        "required_terms": [
+            "10.49%",
+            "11.99%",
+            "12.00%",
+            "13.99%"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-006",
+        "query": "Does FinBase charge any fee for UPI transactions?",
+        "expected_sources": [
+            "sample_2.pdf"
+        ],
+        "expected_pages": [
+            13
+        ],
+        "required_terms": [
+            "does not charge",
+            "P2P",
+            "P2M"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-007",
+        "query": "Which financial products and services does FinBase explicitly not offer?",
+        "expected_sources": [
+            "sample_1.pdf"
+        ],
+        "expected_pages": [
+            8
+        ],
+        "required_terms": [
+            "Cryptocurrency",
+            "Agricultural Property Loans",
+            "Speculative Intraday Tips"
+        ],
+        "expected_outcome": "SUPPORTED"
+    },
+    {
+        "id": "RET-008",
+        "query": "Does FinBase provide cryptocurrency trading?",
+        "expected_outcome": "EXPLICITLY_UNSUPPORTED",
+        "expected_sources": [
+            "sample_1.pdf"
+        ],
+        "expected_pages": [
+            19,
+            8
+        ],
+        "required_terms": [
+            "cryptocurrency trading",
+            "Bitcoin",
+            "virtual digital asset"
+        ],
+        "negation_terms": [
+            "does NOT offer cryptocurrency trading",
+            "does NOT provide cryptocurrency trading"
+        ]
+    },
+    {
+        "id": "RET-009",
+        "query": "Does FinBase offer demat accounts?",
+        "expected_outcome": "NOT_FOUND",
+        "expected_sources": [],
+        "expected_pages": [],
+        "evidence_terms": [
+            "demat account"
+        ]
+    }
+]
