@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+
+  /* Core palette: a well-kept policy ledger on an evergreen desk. */
+  --evergreen-950: #0b1f19;
+  --evergreen-900: #10281f;
+  --evergreen-800: #173e31;
+  --evergreen-700: #245545;
+  --evergreen-100: #e6eee6;
+  --evergreen-50: #f0f5f0;
+
+  --bone: #f2f0e7;
+  --bone-deep: #e9e6da;
+  --paper: #fffdf8;
+  --cream: #f7f2e6;
+
+  --ink: #17241f;
+  --ink-soft: #56645d;
+  --ink-faint: #7c8881;
+  --line: #dddacf;
+  --line-strong: #c9c5b8;
+
+  --marigold-300: #f8c57a;
+  --marigold-400: #f3b255;
+  --marigold-500: #e29a34;
+  --marigold-700: #8f530a;
+  --marigold-50: #fbf0dd;
+
+  --danger-700: #7a2e23;
+  --danger-600: #ad4234;
+  --danger-100: #f8e7e2;
+
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Manrope', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --shadow-composer:
+    0 18px 40px -24px rgba(11, 31, 25, 0.35),
+    0 2px 6px rgba(11, 31, 25, 0.04);
+
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bone);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+dl,
+dd,
+dt {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+::selection {
+  background: var(--marigold-300);
+  color: var(--evergreen-950);
+}
+
+:focus-visible {
+  outline: 3px solid var(--evergreen-800);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

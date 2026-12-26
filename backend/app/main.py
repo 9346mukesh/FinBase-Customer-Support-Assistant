@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routes.chat import router as chat_router
+from app.routes.chat import chat, router as chat_router
+from app.schemas.chat_schema import ChatRequest, ChatResponse
 
 
 settings = get_settings()
@@ -25,6 +26,12 @@ app.add_middleware(
 )
 
 app.include_router(chat_router)
+
+
+@app.post("/api/chat", response_model=ChatResponse, tags=["Chat"])
+def chat_api(request: ChatRequest) -> ChatResponse:
+    """Answer a customer question. Same handler as POST /chat."""
+    return chat(request)
 
 
 @app.get("/health", tags=["Health"])
