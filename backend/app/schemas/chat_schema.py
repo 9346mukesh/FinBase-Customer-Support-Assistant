@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
-    """Validate an incoming customer-support question."""
+    """Validate an incoming customer chat request."""
 
     model_config = ConfigDict(
         extra="forbid",
@@ -29,9 +29,18 @@ class ChatRequest(BaseModel):
         description="Optional knowledge-base category filter.",
     )
 
+    conversation_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description=(
+            "Existing conversation ID. Omit to start a new conversation."
+        ),
+    )
+
 
 class SourceReferenceResponse(BaseModel):
-    """Represent a verified source citation in the API response."""
+    """Represent a source reference returned by the API."""
 
     source: str
     page: int | None = None
@@ -40,11 +49,13 @@ class SourceReferenceResponse(BaseModel):
     policy_reference: str | None = None
     clause_reference: str | None = None
 
+
 class ChatResponse(BaseModel):
-    """Represent the generated answer and its supporting references."""
+    """Represent the customer-support API response."""
 
     answer: str
     sources: list[SourceReferenceResponse] = Field(
         default_factory=list
     )
     abstained: bool
+    conversation_id: str

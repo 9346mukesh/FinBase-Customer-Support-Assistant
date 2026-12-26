@@ -6,13 +6,14 @@ from langchain_core.output_parsers import (
     PydanticOutputParser,
     StrOutputParser,
 )
-from langchain_core.exceptions import OutputParserException
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.services.conversation_memory import ConversationTurn
 from app.services.retriever import RetrievedChunk
+
 
 POLICY_SECTION_PATTERN = re.compile(
     r"\b((?:FinBase\s+)?[A-Z][A-Za-z0-9&'’ -]{0,70}?\s+Policy)"
@@ -56,6 +57,23 @@ class EvidenceAssessment(BaseModel):
 
     rationale: str = Field(
         description="Brief explanation of the evidence assessment."
+    )
+
+
+class QueryResolution(BaseModel):
+    """Represent the result of resolving a customer follow-up."""
+
+    is_follow_up: bool = Field(
+        description=(
+            "Whether the current question depends on conversation history."
+        )
+    )
+
+    standalone_question: str = Field(
+        description=(
+            "A complete, standalone version of the customer's question. "
+            "Do not add financial facts or assumptions."
+        )
     )
 
 
@@ -112,6 +130,33 @@ Return only output matching the required structured schema.
 """
 
 
+QUERY_RESOLUTION_SYSTEM_PROMPT = """
+You are a customer-question clarification component for FinBase.
+
+Your task is to determine whether the customer's latest question
+depends on previous questions in the conversation.
+
+RULES:
+
+1. If the latest question is already complete, preserve its meaning.
+2. If it contains an incomplete reference such as
+   "What about senior citizens?", use previous customer questions
+   to understand what the customer is referring to.
+3. Rewrite follow-up questions as complete, standalone questions.
+4. Preserve product names, durations, customer categories,
+   and other details established by previous customer questions.
+5. Do not introduce new financial values, rates, charges,
+   policy conditions, or product information.
+6. Previous assistant answers are not financial evidence.
+7. Do not answer the customer's question.
+8. Do not use outside knowledge.
+9. If the previous questions do not provide enough information
+   to resolve the reference, preserve the latest question.
+
+Return only output matching the required structured schema.
+"""
+
+
 ANSWER_SYSTEM_PROMPT = """
 You are FinBase's customer support assistant.
 
@@ -154,6 +199,28 @@ CITATIONS:
 
 Write a clear, concise, customer-friendly answer.
 """
+
+
+QUERY_RESOLUTION_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        ("system", QUERY_RESOLUTION_SYSTEM_PROMPT),
+        (
+            "human",
+            """
+Previous Customer Questions:
+{conversation_history}
+
+Latest Customer Question:
+{question}
+
+Determine whether the latest question is a follow-up.
+If necessary, rewrite it as a standalone question.
+
+{format_instructions}
+""",
+        ),
+    ]
+)
 
 
 ASSESSMENT_PROMPT = ChatPromptTemplate.from_messages(
@@ -211,6 +278,7 @@ class SourceReference:
     policy_reference: str | None = None
     clause_reference: str | None = None
 
+
 @dataclass(frozen=True)
 class GroundedAnswer:
     """Represent a generated answer and its source references."""
@@ -233,7 +301,7 @@ class LLMService:
         llm=None,
     ) -> None:
         """
-        Initialize the LLM and evidence-verification chains.
+        Initialize the LLM and its processing chains.
 
         Args:
             model_name: Optional model override.
@@ -264,17 +332,90 @@ class LLMService:
                 api_key=settings.groq_api_key.get_secret_value(),
             )
 
+        self.query_resolution_parser = PydanticOutputParser(
+            pydantic_object=QueryResolution
+        )
+
+        self.query_resolution_chain = (
+            QUERY_RESOLUTION_PROMPT
+            | self.llm
+            | self.query_resolution_parser
+        )
+
         self.assessment_parser = PydanticOutputParser(
             pydantic_object=EvidenceAssessment
         )
 
         self.assessment_chain = (
-            ASSESSMENT_PROMPT | self.llm | self.assessment_parser
+            ASSESSMENT_PROMPT
+            | self.llm
+            | self.assessment_parser
         )
 
         self.answer_chain = (
-            ANSWER_PROMPT | self.llm | StrOutputParser()
+            ANSWER_PROMPT
+            | self.llm
+            | StrOutputParser()
         )
+
+    def resolve_follow_up_question(
+        self,
+        question: str,
+        conversation_history: Sequence[ConversationTurn],
+    ) -> str:
+        """
+        Convert an incomplete follow-up into a standalone question.
+
+        Only previous customer questions are provided to the LLM.
+        Previous assistant answers are deliberately excluded so
+        conversation history cannot become financial evidence.
+
+        If resolution fails, return the original question.
+        Fresh knowledge-base retrieval must still be performed
+        using the returned question.
+        """
+
+        cleaned_question = " ".join(question.split())
+
+        if not cleaned_question:
+            raise ValueError("Question must not be empty.")
+
+        if not conversation_history:
+            return cleaned_question
+
+        history_questions = [
+            f"Customer question {index}: {turn.question}"
+            for index, turn in enumerate(conversation_history, start=1)
+        ]
+
+        formatted_history = "\n".join(history_questions)
+
+        try:
+            resolution = self.query_resolution_chain.invoke(
+                {
+                    "conversation_history": formatted_history,
+                    "question": cleaned_question,
+                    "format_instructions": (
+                        self.query_resolution_parser.get_format_instructions()
+                    ),
+                }
+            )
+
+            if not resolution.is_follow_up:
+                return cleaned_question
+
+            standalone_question = " ".join(
+                resolution.standalone_question.split()
+            )
+
+            if not standalone_question:
+                return cleaned_question
+
+            return standalone_question
+
+        except Exception:
+            # Preserve the original question if resolution fails.
+            return cleaned_question
 
     @staticmethod
     def _build_context(
@@ -328,10 +469,6 @@ class LLMService:
             )
 
             section_number = match.group(2)
-
-            return f"{policy_name} — Section {section_number}"
-
-
 
             return f"{policy_name} — Section {section_number}"
 

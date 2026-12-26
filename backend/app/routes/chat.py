@@ -8,6 +8,7 @@ from app.schemas.chat_schema import (
     ChatResponse,
     SourceReferenceResponse,
 )
+from app.services.conversation_memory import conversation_memory
 from app.services.llm_service import (
     ABSTENTION_RESPONSE,
     get_llm_service,
@@ -26,66 +27,95 @@ router = APIRouter(
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
     """
-    Answer a customer question using the FinBase knowledge base.
+    Answer a customer question using conversation-aware RAG.
 
-    Pipeline:
-        Customer Question
-        -> Retrieval
-        -> Context
-        -> LLM
-        -> Grounded Answer
+    A new conversation is created when no conversation ID is supplied.
+    Follow-up questions are resolved using previous customer questions.
+    Every question is independently retrieved and verified against the
+    knowledge base before an answer is generated.
     """
 
-    # Step 1: Retrieve relevant knowledge-base chunks.
-    retriever = get_retriever()
-
-    retrieved_chunks = retriever.retrieve(
-        query=request.question,
-        top_k=request.top_k,
-        category=request.category,
+    conversation_id = (
+        request.conversation_id
+        or conversation_memory.create_conversation()
     )
 
-    # Step 2: Abstain when retrieval returns no context.
-    # This avoids initializing or calling Groq unnecessarily.
-    if not retrieved_chunks:
-        return ChatResponse(
-            answer=ABSTENTION_RESPONSE,
-            sources=[],
-            abstained=True,
+    try:
+        # Step 1: Load the existing conversation history.
+        conversation_history = conversation_memory.get_history(
+            conversation_id
         )
 
-    # Step 3: Generate an answer using the retrieved context.
-    try:
+        # Step 2: Resolve incomplete follow-up questions.
         llm_service = get_llm_service()
 
-        result = llm_service.generate_answer(
+        standalone_question = (
+            llm_service.resolve_follow_up_question(
+                question=request.question,
+                conversation_history=conversation_history,
+            )
+        )
+
+        # Step 3: Retrieve fresh evidence for the resolved question.
+        retriever = get_retriever()
+
+        retrieved_chunks = retriever.retrieve(
+            query=standalone_question,
+            top_k=request.top_k,
+            category=request.category,
+        )
+
+        # Step 4: Generate an answer using fresh retrieved evidence.
+        if not retrieved_chunks:
+            answer = ABSTENTION_RESPONSE
+            sources = []
+            abstained = True
+
+        else:
+            result = llm_service.generate_answer(
+                question=standalone_question,
+                retrieved_chunks=retrieved_chunks,
+            )
+
+            answer = result.answer
+            abstained = result.abstained
+
+            sources = [
+                SourceReferenceResponse(
+                    source=source.source,
+                    page=source.page,
+                    category=source.category,
+                    section_heading=source.section_heading,
+                    policy_reference=source.policy_reference,
+                    clause_reference=source.clause_reference,
+                )
+                for source in result.sources
+            ]
+
+        # Step 5: Store the original customer question and response.
+        conversation_memory.add_turn(
+            conversation_id=conversation_id,
             question=request.question,
-            retrieved_chunks=retrieved_chunks,
+            answer=answer,
+        )
+
+        # Step 6: Return the answer and conversation ID.
+        return ChatResponse(
+            answer=answer,
+            sources=sources,
+            abstained=abstained,
+            conversation_id=conversation_id,
         )
 
     except Exception:
-        logger.exception("Failed to generate a customer-support answer.")
+        logger.exception(
+            "Failed to process customer chat request."
+        )
 
         raise HTTPException(
             status_code=502,
-            detail="Unable to generate an answer at this time. Please try again.",
+            detail=(
+                "Unable to generate an answer at this time. "
+                "Please try again."
+            ),
         ) from None
-
-    # Step 4: Convert service references into API response models.
-    sources = [
-        SourceReferenceResponse(
-            source=source.source,
-            page=source.page,
-            category=source.category,
-            section_heading=source.section_heading,
-            policy_reference=source.policy_reference,
-            clause_reference=source.clause_reference,
-        )
-        for source in result.sources
-    ]
-
-    return ChatResponse(
-        answer=result.answer,
-        sources=sources,
-        abstained=result.abstained,
-    )
