@@ -77,6 +77,9 @@ def chat(request: ChatRequest) -> ChatResponse:
             source=source.source,
             page=source.page,
             category=source.category,
+            section_heading=source.section_heading,
+            policy_reference=source.policy_reference,
+            clause_reference=source.clause_reference,
         )
         for source in result.sources
     ]

@@ -14,6 +14,16 @@ from pydantic import BaseModel, Field
 from app.config import get_settings
 from app.services.retriever import RetrievedChunk
 
+POLICY_SECTION_PATTERN = re.compile(
+    r"\b((?:FinBase\s+)?[A-Z][A-Za-z0-9&'’ -]{0,70}?\s+Policy)"
+    r"\s+Section\s+(\d+(?:\.\d+)*)",
+    re.IGNORECASE,
+)
+
+CLAUSE_PATTERN = re.compile(
+    r"\bClause\s+([A-Z]{2,}(?:-[A-Z0-9]+)+)\b",
+    re.IGNORECASE,
+)
 
 ABSTENTION_RESPONSE = (
     "I couldn't find information about this in the provided "
@@ -192,12 +202,14 @@ Generate the customer-support answer.
 
 @dataclass(frozen=True)
 class SourceReference:
-    """Represent a source reference from retrieved metadata."""
+    """Represent a verified reference from retrieved document metadata."""
 
     source: str
     page: int | None
     category: str | None
-
+    section_heading: str | None = None
+    policy_reference: str | None = None
+    clause_reference: str | None = None
 
 @dataclass(frozen=True)
 class GroundedAnswer:
@@ -294,29 +306,101 @@ class LLMService:
         return "\n\n---\n\n".join(context_sections)
 
     @staticmethod
+    def _extract_section_heading(
+        chunk: RetrievedChunk,
+    ) -> str | None:
+        """Extract a section heading from stored metadata or content."""
+
+        metadata_section = chunk.metadata.get("section")
+
+        if metadata_section:
+            return str(metadata_section).strip()
+
+        match = POLICY_SECTION_PATTERN.search(chunk.content)
+
+        if match:
+            policy_name = match.group(1).strip()
+            policy_name = re.sub(
+                r"^According\s+to\s+",
+                "",
+                policy_name,
+                flags=re.IGNORECASE,
+            )
+
+            section_number = match.group(2)
+
+            return f"{policy_name} — Section {section_number}"
+
+
+
+            return f"{policy_name} — Section {section_number}"
+
+        return None
+
+    @staticmethod
+    def _extract_policy_reference(
+        chunk: RetrievedChunk,
+    ) -> str | None:
+        """Return the policy reference preserved in chunk metadata."""
+
+        reference = chunk.metadata.get("policy_reference")
+
+        if reference:
+            return str(reference).strip()
+
+        return None
+
+    @staticmethod
+    def _extract_clause_reference(
+        chunk: RetrievedChunk,
+    ) -> str | None:
+        """Extract an explicit clause identifier from chunk content."""
+
+        match = CLAUSE_PATTERN.search(chunk.content)
+
+        if match:
+            return match.group(1).upper()
+
+        return None
+
+    @classmethod
     def _extract_sources(
+        cls,
         chunks: Sequence[RetrievedChunk],
     ) -> tuple[SourceReference, ...]:
-        """Extract unique source references from selected chunks."""
+        """
+        Construct unique citations from verified retrieved chunks.
+
+        Citation information is extracted exclusively from
+        retrieved document metadata and content.
+        """
 
         sources: list[SourceReference] = []
-        seen: set[tuple[str, int | None]] = set()
+        seen: set[tuple] = set()
 
         for chunk in chunks:
-            key = (chunk.source, chunk.page)
+            source_reference = SourceReference(
+                source=chunk.source,
+                page=chunk.page,
+                category=chunk.category,
+                section_heading=cls._extract_section_heading(chunk),
+                policy_reference=cls._extract_policy_reference(chunk),
+                clause_reference=cls._extract_clause_reference(chunk),
+            )
+
+            key = (
+                source_reference.source,
+                source_reference.page,
+                source_reference.section_heading,
+                source_reference.policy_reference,
+                source_reference.clause_reference,
+            )
 
             if key in seen:
                 continue
 
             seen.add(key)
-
-            sources.append(
-                SourceReference(
-                    source=chunk.source,
-                    page=chunk.page,
-                    category=chunk.category,
-                )
-            )
+            sources.append(source_reference)
 
         return tuple(sources)
 

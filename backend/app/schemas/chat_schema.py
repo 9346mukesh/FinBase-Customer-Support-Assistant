@@ -31,12 +31,14 @@ class ChatRequest(BaseModel):
 
 
 class SourceReferenceResponse(BaseModel):
-    """Represent a source document reference in the API response."""
+    """Represent a verified source citation in the API response."""
 
     source: str
     page: int | None = None
     category: str | None = None
-
+    section_heading: str | None = None
+    policy_reference: str | None = None
+    clause_reference: str | None = None
 
 class ChatResponse(BaseModel):
     """Represent the generated answer and its supporting references."""
