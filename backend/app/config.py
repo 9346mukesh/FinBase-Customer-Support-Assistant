@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     chroma_persist_directory: Path = BACKEND_DIR / "vector_store"
     chroma_collection_name: str = "fintech_knowledge_base"
     vector_store_batch_size: int = Field(default=100, gt=0)
+    # CORS configuration
+    cors_allowed_origins: list[str] = Field(default_factory=list)
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
