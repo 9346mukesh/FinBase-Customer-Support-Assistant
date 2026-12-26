@@ -2,7 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     embedding_model_name: str
     embedding_model_revision: str
     embedding_batch_size: int = Field(gt=0)
+    # Groq LLM configuration
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "openai/gpt-oss-120b"
 
     # ChromaDB configuration
     chroma_persist_directory: Path = BACKEND_DIR / "vector_store"
