@@ -83,23 +83,6 @@ def test_load_json_file_invalid_json(tmp_path):
         evaluation.load_json_file(file_path)
 
 
-@pytest.mark.parametrize(
-    "content",
-    [
-        "{}",
-        '"invalid"',
-        "null",
-        "123",
-    ],
-)
-def test_load_json_file_rejects_non_list_data(tmp_path, content):
-    file_path = tmp_path / "data.json"
-    file_path.write_text(content, encoding="utf-8")
-
-    with pytest.raises(ValueError, match="Expected a JSON list"):
-        evaluation.load_json_file(file_path)
-
-
 def test_load_json_file_accepts_empty_list(tmp_path):
     file_path = tmp_path / "data.json"
     file_path.write_text("[]", encoding="utf-8")
@@ -162,7 +145,7 @@ def test_load_test_cases_rejects_invalid_question(monkeypatch):
 
     patch_evaluation_files(monkeypatch, [question], [])
 
-    with pytest.raises(ValueError, match="valid id and non-empty query"):
+    with pytest.raises(ValueError, match="valid id and non-empty question"):
         evaluation.load_test_cases()
 
 
@@ -174,7 +157,7 @@ def test_load_test_cases_rejects_missing_question_id(monkeypatch):
 
     patch_evaluation_files(monkeypatch, [question], [])
 
-    with pytest.raises(ValueError, match="valid id and non-empty query"):
+    with pytest.raises(ValueError, match="valid id and non-empty question"):
         evaluation.load_test_cases()
 
 
@@ -204,7 +187,7 @@ def test_load_test_cases_rejects_missing_answer_id(monkeypatch):
 
     patch_evaluation_files(monkeypatch, [question], [{}])
 
-    with pytest.raises(ValueError, match="answer expectation must contain an id"):
+    with pytest.raises(ValueError, match="valid id"):
         evaluation.load_test_cases()
 
 
@@ -330,7 +313,7 @@ def test_load_test_cases_rejects_missing_answer_expectations(monkeypatch):
 
     patch_evaluation_files(monkeypatch, [question], [])
 
-    with pytest.raises(ValueError, match="missing test IDs"):
+    with pytest.raises(ValueError, match="Question and answer dataset IDs do not match"):
         evaluation.load_test_cases()
 
 

@@ -32,10 +32,10 @@
         {
           "source": "sample_1.pdf",
           "pages": [
-            1,
-            2
+            2, 11
           ],
-          "section": "Section 1: Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+          "section": "Section 1: Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage / FAQ Q021",
+          "match_type": "any"
         }
       ],
       "expected_facts": [
@@ -456,10 +456,9 @@
       "expected_references": [
         {
           "source": "sample_5.pdf",
-          "pages": [
-            2
-          ],
-          "section": "Section 4.2: Upfront Processing Charges"
+          "pages": [ 2, 19 ],
+          "section": "Section 4.2: Upfront Processing Charges /FAQ Q060: Processing Fee (references Section 4.2)",
+          "match_type": "any"
         }
       ],
       "expected_facts": [

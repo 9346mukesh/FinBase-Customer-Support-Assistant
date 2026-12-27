@@ -37,65 +37,116 @@ class AnswerEvaluationResult:
     error: str | None = None
 
 
-def load_json_file(file_path: Path) -> list[dict[str, Any]]:
-    """Load and validate a JSON evaluation dataset."""
+def load_json_file(file_path: Path) -> Any:
+    """Load a JSON evaluation dataset."""
 
     try:
         with file_path.open("r", encoding="utf-8") as file:
-            data = json.load(file)
+            return json.load(file)
+
     except FileNotFoundError as exc:
         raise FileNotFoundError(
             f"Evaluation dataset not found: {file_path}"
         ) from exc
+
     except json.JSONDecodeError as exc:
         raise ValueError(
             f"Invalid JSON in evaluation dataset: {file_path}"
         ) from exc
 
-    if not isinstance(data, list):
-        raise ValueError(f"Expected a JSON list in {file_path.name}.")
-
-    return data
-
 
 def load_test_cases() -> list[dict[str, Any]]:
     """
-    Combine answer expectations with their corresponding questions.
+    Combine questions with their corresponding answer expectations.
 
-    Questions are read from test_questions.json and answer expectations
-    are read from test_answers.json. The test ID connects both datasets.
+    Questions use the question-based dataset schema.
+    Answer expectations provide expected outcomes, facts,
+    source-page references, and abstention requirements.
     """
 
-    questions = load_json_file(QUESTIONS_FILE)
+    question_data = load_json_file(QUESTIONS_FILE)
     answer_expectations = load_json_file(ANSWERS_FILE)
+
+    # Support the current question dataset structure.
+    if isinstance(question_data, dict):
+        questions = question_data.get("test_cases")
+
+        if not isinstance(questions, list):
+            raise ValueError(
+                "Question dataset must contain a 'test_cases' list."
+            )
+
+    elif isinstance(question_data, list):
+        questions = question_data
+
+    else:
+        raise ValueError(
+            "Question dataset must be a JSON object or list."
+        )
+
+    if not isinstance(answer_expectations, list):
+        raise ValueError(
+            "Answer expectations must be a JSON list."
+        )
 
     questions_by_id: dict[str, dict[str, Any]] = {}
 
     for question in questions:
-        test_id = question.get("id")
-        query = question.get("query")
+        if not isinstance(question, dict):
+            raise ValueError("Every question must be a JSON object.")
 
-        if not test_id or not isinstance(query, str) or not query.strip():
+        test_id = question.get("id")
+
+        # The current dataset uses 'question', not 'query'.
+        query = question.get("question", question.get("query"))
+
+        if (
+            not isinstance(test_id, str)
+            or not test_id.strip()
+            or not isinstance(query, str)
+            or not query.strip()
+        ):
             raise ValueError(
-                "Every question must contain a valid id and non-empty query."
+                "Every question must contain a valid id "
+                "and non-empty question."
             )
 
         if test_id in questions_by_id:
             raise ValueError(f"Duplicate question ID: {test_id}")
 
-        questions_by_id[test_id] = question
+        # Normalize the question field for the evaluator.
+        questions_by_id[test_id] = {
+            **question,
+            "query": query.strip(),
+        }
 
     answer_ids: set[str] = set()
     test_cases: list[dict[str, Any]] = []
 
+    required_fields = (
+        "expected_outcome",
+        "expected_answer_facts",
+        "expected_references",
+        "expected_abstained",
+    )
+
     for expectation in answer_expectations:
+        if not isinstance(expectation, dict):
+            raise ValueError(
+                "Every answer expectation must be a JSON object."
+            )
+
         test_id = expectation.get("id")
 
-        if not test_id:
-            raise ValueError("Every answer expectation must contain an id.")
+        if not isinstance(test_id, str) or not test_id.strip():
+            raise ValueError(
+                "Every answer expectation must contain a valid id."
+            )
 
         if test_id in answer_ids:
-            raise ValueError(f"Duplicate answer expectation ID: {test_id}")
+            raise ValueError(
+                f"Duplicate answer expectation ID: {test_id}"
+            )
 
         answer_ids.add(test_id)
 
@@ -106,31 +157,42 @@ def load_test_cases() -> list[dict[str, Any]]:
                 f"No matching question found for answer test: {test_id}"
             )
 
-        if question.get("expected_outcome") != expectation.get(
-            "expected_outcome"
+        question_outcome = question.get("expected_outcome")
+
+        if (
+            question_outcome is not None
+            and question_outcome != expectation.get("expected_outcome")
         ):
             raise ValueError(
-                f"Expected outcome mismatch for test: {test_id}"
+                f"Expected outcome mismatch for {test_id}."
             )
 
-        required_fields = (
-            "expected_answer_facts",
-            "expected_references",
-            "expected_abstained",
-        )
-
+        # Validate required answer expectation fields.
         for field in required_fields:
             if field not in expectation:
                 raise ValueError(
                     f"Missing field '{field}' in answer test {test_id}."
                 )
 
-        if not isinstance(expectation["expected_answer_facts"], list):
+        if expectation["expected_outcome"] not in {
+            "SUPPORTED",
+            "EXPLICITLY_UNSUPPORTED",
+            "NOT_FOUND",
+        }:
+            raise ValueError(
+                f"Invalid expected_outcome in {test_id}."
+            )
+
+        if not isinstance(
+            expectation["expected_answer_facts"], list
+        ):
             raise ValueError(
                 f"expected_answer_facts must be a list in {test_id}."
             )
 
-        if not isinstance(expectation["expected_references"], list):
+        if not isinstance(
+            expectation["expected_references"], list
+        ):
             raise ValueError(
                 f"expected_references must be a list in {test_id}."
             )
@@ -140,15 +202,50 @@ def load_test_cases() -> list[dict[str, Any]]:
                 f"expected_abstained must be a boolean in {test_id}."
             )
 
-        test_cases.append({**question, **expectation})
+        # Only NOT_FOUND cases should require abstention.
+        should_abstain = (
+            expectation["expected_outcome"] == "NOT_FOUND"
+        )
 
-    if answer_ids != set(questions_by_id):
-        missing = set(questions_by_id) - answer_ids
+        if expectation["expected_abstained"] != should_abstain:
+            raise ValueError(
+                f"Abstention expectation conflicts with outcome "
+                f"for {test_id}."
+            )
+
+        # The evaluator expects individual source-page pairs.
+        for reference in expectation["expected_references"]:
+            if (
+                not isinstance(reference, dict)
+                or not isinstance(reference.get("source"), str)
+                or not isinstance(reference.get("page"), int)
+                or isinstance(reference.get("page"), bool)
+                or reference["page"] < 1
+            ):
+                raise ValueError(
+                    f"Invalid source-page reference in {test_id}. "
+                    "Expected {'source': str, 'page': int}."
+                )
+
+        test_cases.append({
+            **question,
+            **expectation,
+        })
+
+    question_ids = set(questions_by_id)
+
+    if answer_ids != question_ids:
+        missing = question_ids - answer_ids
+        unexpected = answer_ids - question_ids
+
         raise ValueError(
-            f"Answer expectations are missing test IDs: {sorted(missing)}"
+            "Question and answer dataset IDs do not match. "
+            f"Missing expectations: {sorted(missing)}; "
+            f"Unexpected expectations: {sorted(unexpected)}"
         )
 
     return test_cases
+
 
 
 def normalize_text(value: str) -> str:
@@ -156,7 +253,7 @@ def normalize_text(value: str) -> str:
 
     normalized = unicodedata.normalize("NFKC", value).casefold()
 
-# Remove whitespace between the Indian rupee symbol and the amount.
+    # Remove whitespace between the Indian rupee symbol and the amount.
     normalized = re.sub(r"₹\s+(?=\d)", "₹", normalized)
     # Remove common Markdown formatting markers.
     normalized = re.sub(r"[*_`~]", "", normalized)
@@ -202,11 +299,16 @@ def evaluate_citations(
     expected_references: list[dict[str, Any]],
 ) -> tuple[float, bool]:
     """
-    Calculate citation precision and expected-reference coverage.
+    Evaluate citation precision and coverage.
 
-    expected_references represents acceptable source-page references.
-    At least one expected reference must be returned for coverage to pass.
-    Every returned reference must belong to the acceptable set.
+    Citation precision measures the proportion of returned citations
+    that match expected source-page references.
+
+    Citation coverage passes only when every expected source-page
+    reference is included in the returned citations.
+
+    If no references are expected, coverage passes only when the
+    generated answer returns no citations.
     """
 
     expected_set = {
@@ -227,7 +329,7 @@ def evaluate_citations(
     if not expected_set:
         coverage = not actual_set
     else:
-        coverage = bool(actual_set & expected_set)
+        coverage = expected_set.issubset(actual_set)
 
     return precision, coverage
 

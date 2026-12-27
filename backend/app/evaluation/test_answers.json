@@ -1,117 +1,894 @@
-
 [
   {
-    "id": "RET-001",
+    "id": "FD-001",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "The minimum FD booking amount is ₹1,000.",
+    "expected_source": [
+      "sample_1.pdf"
+    ],
+    "expected_section": [
+      "Section 1: Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+    ],
     "expected_answer_facts": [
+      "The minimum FD booking amount is ₹1,000."
+    ],
+    "important_numerical_values": [
       "₹1,000"
     ],
+    "conditions_to_mention": [],
     "expected_references": [
-      {"source": "sample_1.pdf", "page": 1}
+      {
+        "source": "sample_1.pdf",
+        "page": 1
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-002",
+    "id": "FD-002",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "At 62 you get an extra 0.50% per annum. Senior citizen eligibility begins at age 60. Eligible senior citizens receive an additional 0.50 percentage points per annum across all FD tenures.",
+    "expected_source": [
+      "sample_1.pdf"
+    ],
+    "expected_section": [
+      "Section 1: Fixed Deposit Tenures, Interest Rates, and Senior Citizen Advantage"
+    ],
     "expected_answer_facts": [
-      "T+2",
-      "business days"
+      "Senior citizen eligibility begins at age 60.",
+      "Eligible senior citizens receive an additional 0.50 percentage points per annum across all FD tenures."
+    ],
+    "important_numerical_values": [
+      "60",
+      "0.50%"
+    ],
+    "conditions_to_mention": [
+      "The customer must be aged 60 or above"
     ],
     "expected_references": [
-        {"source": "sample_2.pdf", "page": 20},
-        {"source": "sample_2.pdf", "page": 22}
+      {
+        "source": "sample_1.pdf",
+        "page": 2
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-003",
+    "id": "FD-003",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "No. An FD closed within seven days of booking earns zero interest.",
+    "expected_source": [
+      "sample_1.pdf"
+    ],
+    "expected_section": [
+      "Section 2: Premature Liquidation and Penalties"
+    ],
     "expected_answer_facts": [
-      "₹999",
-      "18% GST"
+      "An FD closed within seven days of booking earns zero interest."
+    ],
+    "important_numerical_values": [
+      "seven days"
+    ],
+    "conditions_to_mention": [
+      "Closure is within seven days of the booking date"
     ],
     "expected_references": [
-      {"source": "sample_3.pdf", "page": 16},
-      {"source": "sample_3.pdf", "page": 2}
+      {
+        "source": "sample_1.pdf",
+        "page": 2
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-004",
+    "id": "FD-004",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "TDS is deducted at 10% when annual interest across deposits exceeds ₹40,000. The threshold for senior citizens is ₹50,000.",
+    "expected_source": [
+      "sample_1.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Tax Deducted at Source (TDS) & Form 15G / 15H"
+    ],
     "expected_answer_facts": [
-      "Aadhaar",
-      "PAN",
-      "Passport",
-      "Driving License",
-      "Voter ID"
+      "TDS is deducted at 10% when annual interest across deposits exceeds ₹40,000.",
+      "The threshold for senior citizens is ₹50,000."
+    ],
+    "important_numerical_values": [
+      "10%",
+      "₹40,000",
+      "₹50,000"
+    ],
+    "conditions_to_mention": [
+      "The threshold applies to total interest across all deposits in a financial year"
     ],
     "expected_references": [
-      {"source": "sample_6.pdf", "page": 15},
-      {"source": "sample_6.pdf", "page": 2}
+      {
+        "source": "sample_1.pdf",
+        "page": 2
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-005",
+    "id": "FD-005",
+    "expected_outcome": "NOT_FOUND",
+    "expected_answer": "The FinBase policy documents do not include information on a gold loan interest rate or repayment schedule, so I can't answer this from the available information.",
+    "expected_source": [],
+    "expected_section": [],
+    "expected_answer_facts": [],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [],
+    "expected_abstained": true
+  },
+  {
+    "id": "UPI-001",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "Provisional credit is given to the savings account within 7 working days while bank arbitration proceeds.",
+    "expected_source": [
+      "sample_2.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Merchant Disputes, Chargebacks, and Provisional Credit"
+    ],
     "expected_answer_facts": [
-      "10.49%",
-      "11.99%",
+      "Provisional credit is given to the savings account within 7 working days while bank arbitration proceeds."
+    ],
+    "important_numerical_values": [
+      "7 working days"
+    ],
+    "conditions_to_mention": [
+      "Applies to eligible merchant disputes"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_2.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "UPI-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Outward UPI payments are limited to a cumulative ₹5,000 during the initial 24 hours after a UPI PIN reset.",
+    "expected_source": [
+      "sample_2.pdf"
+    ],
+    "expected_section": [
+      "Section 1: UPI Limits and 24-Hour Security Cooling Period"
+    ],
+    "expected_answer_facts": [
+      "Outward UPI payments are limited to a cumulative ₹5,000 during the initial 24 hours after a UPI PIN reset."
+    ],
+    "important_numerical_values": [
+      "24 hours",
+      "₹5,000"
+    ],
+    "conditions_to_mention": [
+      "The limit is cumulative and applies to outward payments"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_2.pdf",
+        "page": 1
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "UPI-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The failed transaction must be automatically reversed within T+2 business days, where T is the transaction date.",
+    "expected_source": [
+      "sample_2.pdf"
+    ],
+    "expected_section": [
+      "Section 2: Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+    ],
+    "expected_answer_facts": [
+      "The failed transaction must be automatically reversed within T+2 business days, where T is the transaction date."
+    ],
+    "important_numerical_values": [
+      "T+2"
+    ],
+    "conditions_to_mention": [
+      "The period is counted in business days"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_2.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "UPI-004",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "FinBase pays ₹100 per calendar day of delay after the T+2 business-day window expires. Compensation is credited automatically without a manual claim.",
+    "expected_source": [
+      "sample_2.pdf"
+    ],
+    "expected_section": [
+      "Section 2: Failed Transactions and Auto-Reversal Turnaround Time (TAT)"
+    ],
+    "expected_answer_facts": [
+      "FinBase pays ₹100 per calendar day of delay after the T+2 business-day window expires.",
+      "Compensation is credited automatically without a manual claim."
+    ],
+    "important_numerical_values": [
+      "₹100",
+      "T+2"
+    ],
+    "conditions_to_mention": [
+      "Compensation starts only after the T+2 window expires",
+      "Delay is counted in calendar days"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_2.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "UPI-005",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The customer should use FinBase App > Transaction Details > Report Issue. The dispute must be raised within 3 calendar days of the transaction.",
+    "expected_source": [
+      "sample_2.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Merchant Disputes, Chargebacks, and Provisional Credit"
+    ],
+    "expected_answer_facts": [
+      "The customer should use FinBase App > Transaction Details > Report Issue.",
+      "The dispute must be raised within 3 calendar days of the transaction."
+    ],
+    "important_numerical_values": [
+      "3 calendar days"
+    ],
+    "conditions_to_mention": [
+      "The 3 days are counted from the transaction date"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_2.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "CC-001",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The grace period varies from 45 to 50 days depending on the transaction date. It applies only if the previous billing cycle's total amount due was paid in full by its due date.",
+    "expected_source": [
+      "sample_3.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Billing Cycle, Grace Period, and Minimum Amount Due (MAD)"
+    ],
+    "expected_answer_facts": [
+      "The grace period varies from 45 to 50 days depending on the transaction date.",
+      "It applies only if the previous billing cycle's total amount due was paid in full by its due date."
+    ],
+    "important_numerical_values": [
+      "45",
+      "50"
+    ],
+    "conditions_to_mention": [
+      "Previous total amount due was paid in full by the due date"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_3.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "CC-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "MAD is 5% of the total outstanding balance or ₹250, whichever is higher. Applicable taxes, EMI instalments, and overdue amounts from prior cycles are added.",
+    "expected_source": [
+      "sample_3.pdf"
+    ],
+    "expected_section": [
+      "Section 3.2: Minimum Amount Due (MAD) Calculation"
+    ],
+    "expected_answer_facts": [
+      "MAD is 5% of the total outstanding balance or ₹250, whichever is higher.",
+      "Applicable taxes, EMI instalments, and overdue amounts from prior cycles are added."
+    ],
+    "important_numerical_values": [
+      "5%",
+      "₹250"
+    ],
+    "conditions_to_mention": [
+      "Whichever is higher",
+      "Taxes, EMI instalments and prior overdue amounts are added"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_3.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "CC-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Interest is calculated from the transaction date until full payment. Unpaid statement balances attract 3.49% interest per month. The stated effective annual rate is 41.88%.",
+    "expected_source": [
+      "sample_3.pdf"
+    ],
+    "expected_section": [
+      "Section 3.3: Finance Charges and Annual Percentage Rate (APR)"
+    ],
+    "expected_answer_facts": [
+      "Unpaid statement balances attract 3.49% interest per month.",
+      "The stated effective annual rate is 41.88%."
+    ],
+    "important_numerical_values": [
+      "3.49%",
+      "41.88%"
+    ],
+    "conditions_to_mention": [
+      "Interest is calculated from the transaction date until full payment"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_3.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "CC-004",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The subsequent year's annual fee is fully waived if spending exceeds ₹1,20,000 in the preceding membership year.",
+    "expected_source": [
+      "sample_3.pdf"
+    ],
+    "expected_section": [
+      "Section 1.2: FinBase Luxe Credit Card (Lifestyle & Travel)"
+    ],
+    "expected_answer_facts": [
+      "The subsequent year's annual fee is fully waived if spending exceeds ₹1,20,000 in the preceding membership year."
+    ],
+    "important_numerical_values": [
+      "₹1,20,000"
+    ],
+    "conditions_to_mention": [
+      "Spend must exceed the amount",
+      "Measured over the preceding membership year"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_3.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "CC-005",
+    "expected_outcome": "NOT_FOUND",
+    "expected_answer": "The FinBase policy documents do not include information on a balance-transfer processing fee, so I can't answer this from the available information.",
+    "expected_source": [],
+    "expected_section": [],
+    "expected_answer_facts": [],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [],
+    "expected_abstained": true
+  },
+  {
+    "id": "SAV-001",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "No. The account has a zero-balance structure. There is no Minimum Average Balance requirement.",
+    "expected_source": [
+      "sample_4.pdf"
+    ],
+    "expected_section": [
+      "Section 1: Account Features and Minimum Balance Terms"
+    ],
+    "expected_answer_facts": [
+      "The account has a zero-balance structure.",
+      "There is no Minimum Average Balance requirement."
+    ],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [
+      {
+        "source": "sample_4.pdf",
+        "page": 1
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "SAV-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Interest is credited quarterly. The credit dates are March 31, June 30, September 30, and December 31.",
+    "expected_source": [
+      "sample_4.pdf"
+    ],
+    "expected_section": [
+      "Section 2: Tiered Savings Account Interest Rate Slabs"
+    ],
+    "expected_answer_facts": [
+      "Interest is credited quarterly.",
+      "The credit dates are March 31, June 30, September 30, and December 31."
+    ],
+    "important_numerical_values": [
+      "March 31",
+      "June 30",
+      "September 30",
+      "December 31"
+    ],
+    "conditions_to_mention": [],
+    "expected_references": [
+      {
+        "source": "sample_4.pdf",
+        "page": 1
+      },
+      {
+        "source": "sample_4.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "SAV-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The daily cumulative UPI limit is ₹1,00,000. A maximum of 20 outbound transactions is allowed per rolling 24-hour window.",
+    "expected_source": [
+      "sample_4.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Electronic Fund Transfer Limits & Charges"
+    ],
+    "expected_answer_facts": [
+      "The daily cumulative UPI limit is ₹1,00,000.",
+      "A maximum of 20 outbound transactions is allowed per rolling 24-hour window."
+    ],
+    "important_numerical_values": [
+      "₹1,00,000",
+      "20",
+      "24-hour"
+    ],
+    "conditions_to_mention": [
+      "The transaction count uses a rolling 24-hour window"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_4.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "SAV-004",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "IMPS is free for active account holders. The IMPS limit is ₹5,00,000 per calendar day.",
+    "expected_source": [
+      "sample_4.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Electronic Fund Transfer Limits & Charges"
+    ],
+    "expected_answer_facts": [
+      "IMPS is free for active account holders.",
+      "The IMPS limit is ₹5,00,000 per calendar day."
+    ],
+    "important_numerical_values": [
+      "₹5,00,000"
+    ],
+    "conditions_to_mention": [
+      "Free for active account holders"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_4.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "SAV-005",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Five free cash withdrawals per calendar month are available at FinBase partner ATMs. Three free withdrawals per month are available at non-partner ATMs in metro cities.",
+    "expected_source": [
+      "sample_4.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Electronic Fund Transfer Limits & Charges"
+    ],
+    "expected_answer_facts": [
+      "Five free cash withdrawals per calendar month are available at FinBase partner ATMs.",
+      "Three free withdrawals per month are available at non-partner ATMs in metro cities."
+    ],
+    "important_numerical_values": [
+      "Five",
+      "Three"
+    ],
+    "conditions_to_mention": [
+      "The non-partner limit of three applies to metro cities"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_4.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "SAV-006",
+    "expected_outcome": "NOT_FOUND",
+    "expected_answer": "The FinBase policy documents do not include information on bank locker rent, so I can't answer this from the available information.",
+    "expected_source": [],
+    "expected_section": [],
+    "expected_answer_facts": [],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [],
+    "expected_abstained": true
+  },
+  {
+    "id": "PL-001",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Minimum net monthly in-hand salary is ₹25,000 and must be credited by bank transfer. At least 6 months with the current employer is required. At least 12 months of total verifiable work experience is required.",
+    "expected_source": [
+      "sample_5.pdf"
+    ],
+    "expected_section": [
+      "Section 2.2: Employment and Monthly Income Thresholds"
+    ],
+    "expected_answer_facts": [
+      "Minimum net monthly in-hand salary is ₹25,000 and must be credited by bank transfer.",
+      "At least 6 months with the current employer is required.",
+      "At least 12 months of total verifiable work experience is required."
+    ],
+    "important_numerical_values": [
+      "₹25,000",
+      "6 months",
+      "12 months"
+    ],
+    "conditions_to_mention": [
+      "Salary must be credited by bank transfer"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_5.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "PL-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The minimum TransUnion CIBIL or Experian score is 720. FOIR including the proposed FinBase EMI must not exceed 55%.",
+    "expected_source": [
+      "sample_5.pdf"
+    ],
+    "expected_section": [
+      "Section 2.3: Bureau Credit Score and Repayment History"
+    ],
+    "expected_answer_facts": [
+      "The minimum TransUnion CIBIL or Experian score is 720.",
+      "FOIR including the proposed FinBase EMI must not exceed 55%."
+    ],
+    "important_numerical_values": [
+      "720",
+      "55%"
+    ],
+    "conditions_to_mention": [
+      "FOIR includes the proposed FinBase EMI"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_5.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "PL-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "A CIBIL score of 765 falls in Base APR Tier 2. A CIBIL score from 750 to 779 is Base APR Tier 2. The Tier 2 APR range is 12.00% to 13.99% per annum.",
+    "expected_source": [
+      "sample_5.pdf"
+    ],
+    "expected_section": [
+      "Section 4.1: Annual Percentage Rate (APR)"
+    ],
+    "expected_answer_facts": [
+      "A CIBIL score from 750 to 779 is Base APR Tier 2.",
+      "The Tier 2 APR range is 12.00% to 13.99% per annum."
+    ],
+    "important_numerical_values": [
+      "750",
+      "779",
       "12.00%",
       "13.99%"
     ],
+    "conditions_to_mention": [],
     "expected_references": [
-      {"source": "sample_5.pdf", "page": 2}
+      {
+        "source": "sample_5.pdf",
+        "page": 2
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-006",
+    "id": "PL-004",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "The standard processing fee is 1.5% of the gross sanctioned loan amount. The fee has a minimum of ₹1,000 and a maximum of ₹15,000. GST at 18% is charged over and above the processing fee.",
+    "expected_source": [
+      "sample_5.pdf"
+    ],
+    "expected_section": [
+      "Section 4.2: Upfront Processing Charges"
+    ],
     "expected_answer_facts": [
-      "does not charge",
-      "P2P",
-      "P2M"
+      "The standard processing fee is 1.5% of the gross sanctioned loan amount.",
+      "The fee has a minimum of ₹1,000 and a maximum of ₹15,000.",
+      "GST at 18% is charged over and above the processing fee."
+    ],
+    "important_numerical_values": [
+      "1.5%",
+      "₹1,000",
+      "₹15,000",
+      "18%"
+    ],
+    "conditions_to_mention": [
+      "GST is charged over and above the fee"
     ],
     "expected_references": [
-      {"source": "sample_2.pdf", "page": 13}
+      {
+        "source": "sample_5.pdf",
+        "page": 2
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-007",
+    "id": "PL-005",
     "expected_outcome": "SUPPORTED",
+    "expected_answer": "After completing 24 months, the foreclosure charge is 1.5% of the outstanding principal, plus 18% GST.",
+    "expected_source": [
+      "sample_5.pdf"
+    ],
+    "expected_section": [
+      "Section 6.2: Foreclosure Charges & Rules",
+      "Section 21: Master Schedule of Personal Loan Fees and Charges"
+    ],
     "expected_answer_facts": [
-      "Cryptocurrency",
-      "Agricultural Property Loans",
-      "Speculative Intraday Tips"
+      "After completing 24 months, the foreclosure charge is 1.5% of the outstanding principal, plus 18% GST."
+    ],
+    "important_numerical_values": [
+      "24 months",
+      "1.5%",
+      "18%"
+    ],
+    "conditions_to_mention": [
+      "At least 24 months of repayment completed",
+      "GST is extra"
     ],
     "expected_references": [
-    {"source": "sample_1.pdf", "page": 8},
-    {"source": "sample_1.pdf", "page": 19}
+      {
+        "source": "sample_5.pdf",
+        "page": 3
+      },
+      {
+        "source": "sample_5.pdf",
+        "page": 9
+      }
     ],
     "expected_abstained": false
   },
   {
-    "id": "RET-008",
-    "expected_outcome": "EXPLICITLY_UNSUPPORTED",
-    "expected_answer_facts": [
-      "cryptocurrency trading",
-      "does not offer"
-    ],
-    "expected_references": [
-      {"source": "sample_1.pdf", "page": 19},
-      {"source": "sample_1.pdf", "page": 8}
-    ],
-    "expected_abstained": false
-  },
-  {
-    "id": "RET-009",
+    "id": "PL-006",
     "expected_outcome": "NOT_FOUND",
+    "expected_answer": "The FinBase policy documents do not include information on a home loan interest rate, so I can't answer this from the available information.",
+    "expected_source": [],
+    "expected_section": [],
     "expected_answer_facts": [],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
     "expected_references": [],
     "expected_abstained": true
+  },
+  {
+    "id": "KYC-001",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "Monthly credit transaction limit is ₹10,000. Annual cumulative limit is ₹1,00,000. Minimum KYC remains valid for 12 months, within which Full Video KYC must be completed to prevent account restriction.",
+    "expected_source": [
+      "sample_6.pdf"
+    ],
+    "expected_section": [
+      "Section 1: Customer Identification and KYC Tiers"
+    ],
+    "expected_answer_facts": [
+      "Monthly credit transaction limit is ₹10,000.",
+      "Annual cumulative limit is ₹1,00,000.",
+      "Minimum KYC remains valid for 12 months, within which Full Video KYC must be completed to prevent account restriction."
+    ],
+    "important_numerical_values": [
+      "₹10,000",
+      "₹1,00,000",
+      "12 months"
+    ],
+    "conditions_to_mention": [
+      "Full Video KYC must be completed within 12 months"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_6.pdf",
+        "page": 1
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "KYC-002",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "FinBase accepts these five documents: Aadhaar Card. PAN Card. Valid Indian Passport. Driving License. Voter ID Card.",
+    "expected_source": [
+      "sample_6.pdf"
+    ],
+    "expected_section": [
+      "Section 2: Officially Valid Documents (OVD) Accepted"
+    ],
+    "expected_answer_facts": [
+      "Aadhaar Card.",
+      "PAN Card.",
+      "Valid Indian Passport.",
+      "Driving License.",
+      "Voter ID Card."
+    ],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [
+      {
+        "source": "sample_6.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "KYC-003",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "A scan on your phone is not accepted; you must present the physical card. The customer must show the original physical PAN card. Screenshots, photocopies, and digital scans are rejected.",
+    "expected_source": [
+      "sample_6.pdf"
+    ],
+    "expected_section": [
+      "Section 3: Video KYC Process, Timings, and Prerequisites"
+    ],
+    "expected_answer_facts": [
+      "The customer must show the original physical PAN card.",
+      "Screenshots, photocopies, and digital scans are rejected."
+    ],
+    "important_numerical_values": [],
+    "conditions_to_mention": [
+      "The original physical PAN card is required"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_6.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "KYC-004",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "An account is inactive after 12 continuous months without customer-initiated financial transactions. It becomes dormant after 24 continuous months without customer transactions.",
+    "expected_source": [
+      "sample_6.pdf"
+    ],
+    "expected_section": [
+      "Section 4: Account Inactivity, Dormancy, and Reactivation"
+    ],
+    "expected_answer_facts": [
+      "An account is inactive after 12 continuous months without customer-initiated financial transactions.",
+      "It becomes dormant after 24 continuous months without customer transactions."
+    ],
+    "important_numerical_values": [
+      "12",
+      "24"
+    ],
+    "conditions_to_mention": [
+      "Only customer-initiated transactions count"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_6.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "KYC-005",
+    "expected_outcome": "SUPPORTED",
+    "expected_answer": "The customer has zero liability. The customer receives a 100% refund when a third-party breach is reported within 3 calendar days of receiving the transaction alert.",
+    "expected_source": [
+      "sample_6.pdf"
+    ],
+    "expected_section": [
+      "Section 5: Electronic Fraud & Zero Liability Policy"
+    ],
+    "expected_answer_facts": [
+      "The customer has zero liability.",
+      "The customer receives a 100% refund when a third-party breach is reported within 3 calendar days of receiving the transaction alert."
+    ],
+    "important_numerical_values": [
+      "100%",
+      "3 calendar days"
+    ],
+    "conditions_to_mention": [
+      "The 3 days are counted from receipt of the alert"
+    ],
+    "expected_references": [
+      {
+        "source": "sample_6.pdf",
+        "page": 2
+      }
+    ],
+    "expected_abstained": false
+  },
+  {
+    "id": "KYC-006",
+    "expected_outcome": "NOT_FOUND",
+    "expected_answer": "The FinBase policy documents do not include information on an NRE savings account interest rate, so I can't answer this from the available information.",
+    "expected_source": [],
+    "expected_section": [],
+    "expected_answer_facts": [],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [],
+    "expected_abstained": true
+  },
+  {
+    "id": "EXC-001",
+    "expected_outcome": "EXPLICITLY_UNSUPPORTED",
+    "expected_answer": "No, FinBase does not offer cryptocurrency trading, Bitcoin wallets, or virtual digital asset exchange services.",
+    "expected_source": [
+      "sample_1.pdf"
+    ],
+    "expected_section": [
+      "Section 22: Explicit Product Exclusions & Unsupported Services Policy"
+    ],
+    "expected_answer_facts": [
+      "No, FinBase does not offer cryptocurrency trading, Bitcoin wallets, or virtual digital asset exchange services."
+    ],
+    "important_numerical_values": [],
+    "conditions_to_mention": [],
+    "expected_references": [
+      {
+        "source": "sample_1.pdf",
+        "page": 8
+      }
+    ],
+    "expected_abstained": false
   }
 ]
