@@ -286,6 +286,7 @@ class GroundedAnswer:
     answer: str
     sources: tuple[SourceReference, ...]
     abstained: bool
+    evidence: tuple[RetrievedChunk, ...] = ()
 
 
 class LLMService:
@@ -685,6 +686,7 @@ class LLMService:
             answer=answer,
             sources=self._extract_sources(relevant_chunks),
             abstained=False,
+            evidence=tuple(relevant_chunks),
         )
 
 
