@@ -82,7 +82,6 @@ class Retriever:
 
         return " ".join(normalized_content.split()).casefold()
 
-    
     def retrieve(
         self,
         query: str,
@@ -90,7 +89,11 @@ class Retriever:
         category: str | None = None,
         max_distance: float | None = None,
     ) -> list[RetrievedChunk]:
-        """Retrieve relevant, unique chunks ordered by cosine distance."""
+        """Retrieve relevant, unique chunks ordered by cosine distance.
+
+        Candidate retrieval expands progressively when deduplication
+        produces fewer than the requested number of unique chunks.
+        """
 
         cleaned_query = " ".join(query.split())
 
@@ -122,58 +125,77 @@ class Retriever:
         if category is not None:
             where = {"category": category.strip()}
 
+        # Begin with five times the requested result count.
         candidate_k = min(top_k * 5, collection_count)
 
-        results = self.vector_store.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=candidate_k,
-            where=where,
-            include=[
-                "documents",
-                "metadatas",
-                "distances",
-            ],
-        )
-
-        retrieved_chunks: list[RetrievedChunk] = []
-        seen_keys: set[str] = set()
-
-        documents = results["documents"][0] or []
-        metadatas = results["metadatas"][0] or []
-        distances = results["distances"][0] or []
-
-        for content, metadata, distance in zip(
-            documents,
-            metadatas,
-            distances,
-            strict=True,
-        ):
-            if max_distance is not None and distance > max_distance:
-                continue
-
-            deduplication_key = self._get_deduplication_key(content)
-
-            if deduplication_key in seen_keys:
-                continue
-
-            seen_keys.add(deduplication_key)
-
-            retrieved_chunks.append(
-                RetrievedChunk(
-                    content=content,
-                    source=metadata["source"],
-                    page=metadata.get("page"),
-                    category=metadata.get("category"),
-                    chunk_index=metadata.get("chunk_index"),
-                    distance=float(distance),
-                    metadata=metadata,
-                )
+        while True:
+            results = self.vector_store.collection.query(
+                query_embeddings=[query_embedding],
+                n_results=candidate_k,
+                where=where,
+                include=[
+                    "documents",
+                    "metadatas",
+                    "distances",
+                ],
             )
 
-            if len(retrieved_chunks) >= top_k:
-                break
+            retrieved_chunks: list[RetrievedChunk] = []
+            seen_keys: set[str] = set()
 
-        return retrieved_chunks
+            documents = results["documents"][0] or []
+            metadatas = results["metadatas"][0] or []
+            distances = results["distances"][0] or []
+
+            for content, metadata, distance in zip(
+                documents,
+                metadatas,
+                distances,
+                strict=True,
+            ):
+                if (
+                    max_distance is not None
+                    and distance > max_distance
+                ):
+                    continue
+
+                deduplication_key = self._get_deduplication_key(
+                    content
+                )
+
+                if deduplication_key in seen_keys:
+                    continue
+
+                seen_keys.add(deduplication_key)
+
+                retrieved_chunks.append(
+                    RetrievedChunk(
+                        content=content,
+                        source=metadata["source"],
+                        page=metadata.get("page"),
+                        category=metadata.get("category"),
+                        chunk_index=metadata.get("chunk_index"),
+                        distance=float(distance),
+                        metadata=metadata,
+                    )
+                )
+
+                if len(retrieved_chunks) >= top_k:
+                    break
+
+            # Return when enough unique chunks are available,
+            # or when the entire collection has been searched.
+            if (
+                len(retrieved_chunks) >= top_k
+                or candidate_k >= collection_count
+            ):
+                return retrieved_chunks
+
+            # Expand the candidate pool and retry.
+            candidate_k = min(
+                candidate_k * 2,
+                collection_count,
+            )
 
 
 def get_retriever() -> Retriever:
