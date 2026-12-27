@@ -20,11 +20,13 @@ class ChatRequest(BaseModel):
         default=5,
         ge=1,
         le=10,
+        strict=True,
         description="Maximum number of knowledge-base chunks to retrieve.",
     )
 
     category: str | None = Field(
         default=None,
+        min_length=1,
         max_length=100,
         description="Optional knowledge-base category filter.",
     )

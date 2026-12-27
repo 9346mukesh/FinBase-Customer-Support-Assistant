@@ -1,7 +1,9 @@
+import logging
 import re
 from dataclasses import dataclass
 from typing import Literal, Sequence
 
+from langchain_core.exceptions import OutputParserException
 from langchain_core.output_parsers import (
     PydanticOutputParser,
     StrOutputParser,
@@ -13,6 +15,9 @@ from pydantic import BaseModel, Field
 from app.config import get_settings
 from app.services.conversation_memory import ConversationTurn
 from app.services.retriever import RetrievedChunk
+
+
+logger = logging.getLogger(__name__)
 
 
 POLICY_SECTION_PATTERN = re.compile(
@@ -637,8 +642,13 @@ class LLMService:
                     ),
                 }
             )
-        except Exception:
-            # Fail closed if the assessment output is invalid.
+        except OutputParserException as exc:
+            # Fail closed only when the assessment output is invalid.
+            # Provider/network errors must propagate so the API can report them.
+            logger.warning(
+                "Evidence assessment returned invalid output; abstaining.",
+                exc_info=exc,
+            )
             return GroundedAnswer(
                 answer=ABSTENTION_RESPONSE,
                 sources=(),
