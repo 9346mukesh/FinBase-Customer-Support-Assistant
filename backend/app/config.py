@@ -20,9 +20,12 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
 
-    # ChromaDB configuration
-    chroma_persist_directory: Path = BACKEND_DIR / "vector_store"
-    chroma_collection_name: str = "fintech_knowledge_base"
+    # Pinecone configuration
+    pinecone_api_key: SecretStr | None = None
+    pinecone_index_name: str = "finbase-knowledge-base"
+    pinecone_namespace: str = ""
+    pinecone_cloud: str = "aws"
+    pinecone_region: str = "us-east-1"
     vector_store_batch_size: int = Field(default=100, gt=0)
     # CORS configuration
     cors_allowed_origins: list[str] = Field(default_factory=list)

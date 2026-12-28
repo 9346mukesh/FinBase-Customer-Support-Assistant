@@ -290,3 +290,206 @@ def test_extracts_policy_clause_reference():
     assert chunks[0].metadata["policy_reference"] == (
         "Policy Section 4.2"
     )
+
+def test_preserves_section_context_across_pages():
+    page_one = Document(
+        page_content=(
+            "Section 1: Fixed Deposit Rates\n"
+            "Regular customers receive 7.50% interest."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 1,
+            "category": "fixed_deposits_wealth",
+            "content_type": "text",
+        },
+    )
+    page_two = Document(
+        page_content=(
+            "Senior citizens receive an additional "
+            "0.50% interest advantage."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 2,
+            "category": "fixed_deposits_wealth",
+            "content_type": "text",
+        },
+    )
+
+    chunks = chunk_documents([page_one, page_two])
+    continuation_chunks = [
+        chunk for chunk in chunks if chunk.metadata.get("page") == 2
+    ]
+
+    assert continuation_chunks
+    assert all(
+        chunk.metadata.get("section") == "Fixed Deposit Rates"
+        for chunk in continuation_chunks
+    )
+    assert all(
+        "Section context: Fixed Deposit Rates" in chunk.page_content
+        for chunk in continuation_chunks
+    )
+
+
+def test_preserves_faq_question_across_pages():
+    page_one = Document(
+        page_content=(
+            "Section 23: Fixed Deposit FAQs\n"
+            "Q001: What is the minimum FD amount?\n"
+            "The minimum amount depends on the deposit product."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 9,
+            "category": "fixed_deposits_wealth",
+            "content_type": "text",
+        },
+    )
+    page_two = Document(
+        page_content=(
+            "For standard Fixed Deposits, the minimum "
+            "booking amount is ₹1,000."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 10,
+            "category": "fixed_deposits_wealth",
+            "content_type": "text",
+        },
+    )
+
+    chunks = chunk_documents([page_one, page_two])
+    faq_chunks = [
+        chunk for chunk in chunks
+        if chunk.metadata.get("faq_id") == "Q001"
+    ]
+
+    assert len(faq_chunks) == 1
+    assert faq_chunks[0].metadata["section"] == "Fixed Deposit FAQs"
+    assert faq_chunks[0].metadata["pages"] == ["9", "10"]
+    assert "What is the minimum FD amount?" in faq_chunks[0].page_content
+    assert "minimum booking amount is ₹1,000" in faq_chunks[0].page_content
+    assert "Section 23:" not in faq_chunks[0].page_content
+
+
+def test_new_faq_replaces_previous_faq_context():
+    page_one = Document(
+        page_content=(
+            "Section 23: Fixed Deposit FAQs\n"
+            "Q001: What is the minimum FD amount?\n"
+            "The minimum amount is ₹1,000."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 9,
+            "content_type": "text",
+        },
+    )
+    page_two = Document(
+        page_content=(
+            "Q002: What is the minimum tenure?\n"
+            "The minimum tenure is 7 days."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 10,
+            "content_type": "text",
+        },
+    )
+
+    chunks = chunk_documents([page_one, page_two])
+    q002_chunks = [
+        chunk for chunk in chunks
+        if chunk.metadata.get("page") == 10
+        and chunk.metadata.get("faq_id") == "Q002"
+    ]
+
+    assert q002_chunks
+    assert all("minimum tenure" in chunk.page_content.lower() for chunk in q002_chunks)
+    assert all("minimum FD amount" not in chunk.page_content for chunk in q002_chunks)
+
+
+def test_splits_dotted_numeric_section_identifiers():
+    documents = [
+        Document(
+            page_content=(
+                "Section 6.1: Part-Prepayment Terms\n"
+                "Part-prepayment is permitted after six EMIs.\n\n"
+                "Section 6.2: Foreclosure Charges & Rules\n"
+                "The foreclosure charge is 3%.\n\n"
+                "Section 6.3: NOC and Lien Discharge\n"
+                "The NOC is generated within 3 business days."
+            ),
+            metadata={
+                "source": "sample_5.pdf",
+                "page": 3,
+                "category": "personal_loans",
+                "content_type": "text",
+            },
+        )
+    ]
+
+    chunks = chunk_documents(documents)
+
+    sections = {
+        chunk.metadata.get("section"): chunk.page_content
+        for chunk in chunks
+    }
+
+    assert "Part-Prepayment Terms" in sections
+    assert "Foreclosure Charges & Rules" in sections
+    assert "NOC and Lien Discharge" in sections
+
+    assert "six EMIs" in sections["Part-Prepayment Terms"]
+    assert "3%" in sections["Foreclosure Charges & Rules"]
+    assert "3 business days" in sections["NOC and Lien Discharge"]
+
+
+def test_splits_alphanumeric_hyphenated_section_identifier():
+    documents = [
+        Document(
+            page_content=(
+                "Section FDW-EXT-001: Extended Operational Protocol 1\n"
+                "This regulatory annexure establishes compliance benchmarks."
+            ),
+            metadata={
+                "source": "sample_1.pdf",
+                "page": 25,
+                "category": "fixed_deposits_wealth",
+                "content_type": "text",
+            },
+        )
+    ]
+
+    chunks = chunk_documents(documents)
+
+    assert len(chunks) == 1
+    assert chunks[0].metadata["section"] == (
+        "Extended Operational Protocol 1"
+    )
+    assert "compliance benchmarks" in chunks[0].page_content
+    assert "faq_id" not in chunks[0].metadata
+
+
+
+def test_extracts_alphanumeric_section_policy_reference():
+    document = Document(
+        page_content=(
+            "Q001: What does the extended protocol require?\n"
+            "According to Policy Section FDW-EXT-001, records are retained.\n"
+            "[Reference Policy Section FDW-EXT-001]."
+        ),
+        metadata={
+            "source": "sample_1.pdf",
+            "page": 25,
+            "content_type": "text",
+        },
+    )
+
+    chunks = chunk_documents([document])
+
+    assert chunks[0].metadata["policy_reference"] == (
+        "Policy Section FDW-EXT-001"
+    )

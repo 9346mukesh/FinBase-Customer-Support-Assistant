@@ -489,6 +489,7 @@ def test_calculate_aggregate_metrics_returns_zeros_for_empty_input():
         "hit@3": 0.0,
         "hit@5": 0.0,
         "page_precision@5": 0.0,
+        "chunk_precision@5": 0.0,
         "recall@5": 0.0,
         "mrr": 0.0,
     }

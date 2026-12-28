@@ -199,7 +199,7 @@ def test_resolve_follow_up_with_blank_rewrite_returns_original():
     )
 
 
-def test_resolve_follow_up_failure_returns_original_question():
+def test_resolve_follow_up_failure_propagates_error():
     service = LLMService.__new__(LLMService)
     service.query_resolution_parser = FakeParser()
     service.query_resolution_chain = FakeChain(
@@ -213,10 +213,8 @@ def test_resolve_follow_up_failure_returns_original_question():
         )
     ]
 
-    assert (
+    with pytest.raises(RuntimeError, match="provider unavailable"):
         service.resolve_follow_up_question("  What about that?  ", history)
-        == "What about that?"
-    )
 
 
 def test_build_context_formats_metadata_and_fallback_values():
@@ -490,3 +488,87 @@ def test_generate_answer_blank_generated_answer_becomes_abstention():
     assert result.answer == ABSTENTION_RESPONSE
     assert result.sources == ()
     assert result.evidence == ()
+
+
+def test_is_answer_grounded_distinguishes_section_boundaries():
+    chunk = make_chunk(
+        content="According to Section 2.1.1, the minimum deposit is ₹1,000.",
+        metadata={"policy_reference": "Section 2.1.1"},
+    )
+
+    assert LLMService._is_answer_grounded(
+        "Section 2.1.1 requires a minimum deposit of ₹1,000.",
+        [chunk],
+    )
+    assert not LLMService._is_answer_grounded(
+        "Section 2.1 requires a minimum deposit of ₹1,000.",
+        [chunk],
+    )
+    assert not LLMService._is_answer_grounded(
+        "Section 2 requires a minimum deposit of ₹1,000.",
+        [chunk],
+    )
+
+
+def test_is_answer_grounded_distinguishes_clause_boundaries():
+    chunk = make_chunk(
+        content="Clause FD-REG-001.4 applies to the minimum deposit.",
+        metadata={"clause_reference": "FD-REG-001.4"},
+    )
+
+    assert LLMService._is_answer_grounded(
+        "Clause FD-REG-001.4 applies.",
+        [chunk],
+    )
+    assert not LLMService._is_answer_grounded(
+        "Clause FD-REG-001 applies.",
+        [chunk],
+    )
+    assert not LLMService._is_answer_grounded(
+        "Clause FD-REG applies.",
+        [chunk],
+    )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The minimum deposit is ₹2,000.",
+        "The interest rate is 8.5%.",
+    ],
+)
+def test_generate_answer_abstains_on_unverified_financial_values(answer):
+    chunk = make_chunk(
+        content=(
+            "The minimum deposit is ₹1,000 and the interest rate is 7.5%."
+        )
+    )
+    service = make_service(
+        assessment=supported_assessment(),
+        answer=answer,
+    )
+
+    result = service.generate_answer("What is the FD rate?", [chunk])
+
+    assert result.abstained is True
+    assert result.answer == ABSTENTION_RESPONSE
+    assert result.sources == ()
+    assert result.evidence == ()
+
+
+def test_select_used_chunks_filters_unused_selected_evidence():
+    used_chunk = make_chunk(
+        content="The minimum Fixed Deposit amount is ₹1,000.",
+    )
+    unused_chunk = make_chunk(
+        content="Credit card late payment fees are ₹500.",
+        page=3,
+        category="credit_cards",
+    )
+
+    selected = LLMService._select_used_chunks(
+        "The minimum Fixed Deposit amount is ₹1,000.",
+        [used_chunk, unused_chunk],
+    )
+
+    assert selected == [used_chunk]

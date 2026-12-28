@@ -35,15 +35,15 @@ def chat(request: ChatRequest) -> ChatResponse:
     knowledge base before an answer is generated.
     """
 
-    conversation_id = (
-        request.conversation_id
-        or conversation_memory.create_conversation()
-    )
+    requested_conversation_id = request.conversation_id
+    conversation_id = requested_conversation_id
 
     try:
         # Step 1: Load the existing conversation history.
-        conversation_history = conversation_memory.get_history(
-            conversation_id
+        conversation_history = (
+            conversation_memory.get_history(conversation_id)
+            if conversation_id is not None
+            else []
         )
 
         # Step 2: Resolve incomplete follow-up questions.
@@ -92,11 +92,17 @@ def chat(request: ChatRequest) -> ChatResponse:
                 for source in result.sources
             ]
 
-        # Step 5: Store the original customer question and response.
+        # Step 5: Create a new conversation only after successful
+        # processing, then store the original customer question, resolved
+        # question, and response for future follow-up resolution.
+        if conversation_id is None:
+            conversation_id = conversation_memory.create_conversation()
+
         conversation_memory.add_turn(
             conversation_id=conversation_id,
             question=request.question,
             answer=answer,
+            standalone_question=standalone_question,
         )
 
         # Step 6: Return the answer and conversation ID.

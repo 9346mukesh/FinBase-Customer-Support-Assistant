@@ -100,3 +100,61 @@ def test_returns_stored_conversation_turn_instance():
     assert isinstance(stored, ConversationTurn)
     assert stored.question == turn.question
     assert stored.answer == turn.answer
+
+
+def test_evicts_oldest_conversation_when_limit_is_reached():
+    memory = ConversationMemory(max_conversations=2)
+    memory.add_turn("first", "Question 1", "Answer 1")
+    memory.add_turn("second", "Question 2", "Answer 2")
+    memory.add_turn("third", "Question 3", "Answer 3")
+
+    assert memory.get_history("first") == []
+    assert len(memory.get_history("second")) == 1
+    assert len(memory.get_history("third")) == 1
+
+
+def test_expires_idle_conversations():
+    now = [datetime(2026, 1, 1, tzinfo=timezone.utc)]
+    memory = ConversationMemory(
+        max_age_seconds=60,
+        clock=lambda: now[0],
+    )
+    memory.add_turn("conversation", "Question", "Answer")
+
+    now[0] = datetime(2026, 1, 1, 0, 1, 1, tzinfo=timezone.utc)
+
+    assert memory.get_history("conversation") == []
+    assert memory._touched == {}
+
+
+def test_clear_conversation_removes_expiration_tracking():
+    memory = ConversationMemory()
+    memory.add_turn("conversation", "Question", "Answer")
+
+    memory.clear_conversation("conversation")
+
+    assert memory.get_history("conversation") == []
+    assert memory._touched == {}
+
+
+def test_stores_and_rejects_blank_standalone_question():
+    memory = ConversationMemory()
+    memory.add_turn(
+        "conversation",
+        "What about senior citizens?",
+        "Answer",
+        standalone_question="What is the FD rate for senior citizens?",
+    )
+
+    turn = memory.get_history("conversation")[0]
+    assert turn.standalone_question == (
+        "What is the FD rate for senior citizens?"
+    )
+
+    with pytest.raises(ValueError):
+        memory.add_turn(
+            "conversation",
+            "Question",
+            "Answer",
+            standalone_question="   ",
+        )

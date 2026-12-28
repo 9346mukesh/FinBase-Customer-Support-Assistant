@@ -40,7 +40,6 @@ class ChatRequest(BaseModel):
         ),
     )
 
-
 class SourceReferenceResponse(BaseModel):
     """Represent a source reference returned by the API."""
 

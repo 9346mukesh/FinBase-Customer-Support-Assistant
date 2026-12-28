@@ -4,6 +4,8 @@ os.environ.setdefault("EMBEDDING_MODEL_NAME", "test-model")
 os.environ.setdefault("EMBEDDING_MODEL_REVISION", "test-revision")
 os.environ.setdefault("EMBEDDING_BATCH_SIZE", "16")
 
+from unittest.mock import Mock
+
 from fastapi.testclient import TestClient
 import pytest
 
@@ -436,3 +438,88 @@ def test_chat_returns_safe_502_for_service_failures(
         assert llm.generate_calls == []
     else:
         assert len(llm.generate_calls) == 1
+
+
+def test_chained_follow_ups_use_previous_standalone_question(
+    monkeypatch,
+    client,
+):
+    llm = FakeLLMService(standalone_question=None)
+    memory, llm, retriever = install_services(monkeypatch, llm=llm)
+
+    llm.standalone_question = (
+        "What is the minimum Fixed Deposit amount for senior citizens?"
+    )
+    first_response = client.post(
+        "/api/chat",
+        json={"question": "What about senior citizens?"},
+    )
+
+    assert first_response.status_code == 200
+    conversation_id = first_response.json()["conversation_id"]
+
+    llm.standalone_question = (
+        "What is the minimum Fixed Deposit amount for NRI customers?"
+    )
+    second_response = client.post(
+        "/api/chat",
+        json={
+            "question": "What about NRIs?",
+            "conversation_id": conversation_id,
+        },
+    )
+
+    assert second_response.status_code == 200
+    second_history = llm.resolve_calls[1][1]
+    assert len(second_history) == 1
+    assert second_history[0].question == "What about senior citizens?"
+    assert second_history[0].standalone_question == (
+        "What is the minimum Fixed Deposit amount for senior citizens?"
+    )
+    assert retriever.calls[1]["query"] == (
+        "What is the minimum Fixed Deposit amount for NRI customers?"
+    )
+
+
+@pytest.mark.parametrize(
+    "failure_stage",
+    ["resolve", "retrieve", "generate"],
+)
+def test_chat_failure_does_not_create_empty_conversation(
+    failure_stage,
+    monkeypatch,
+    client,
+):
+    if failure_stage == "resolve":
+        llm = FakeLLMService(
+            resolve_error=RuntimeError("internal provider detail")
+        )
+        retriever = FakeRetriever()
+    elif failure_stage == "retrieve":
+        llm = FakeLLMService()
+        retriever = FakeRetriever(
+            error=RuntimeError("internal vector store detail")
+        )
+    else:
+        llm = FakeLLMService(
+            generate_error=RuntimeError("internal generation detail")
+        )
+        retriever = FakeRetriever()
+
+    memory, llm, retriever = install_services(
+        monkeypatch,
+        llm=llm,
+        retriever=retriever,
+    )
+    create_spy = Mock(wraps=memory.create_conversation)
+    monkeypatch.setattr(memory, "create_conversation", create_spy)
+
+    response = client.post(
+        "/api/chat",
+        json={"question": "What is the minimum Fixed Deposit amount?"},
+    )
+
+    assert response.status_code == 502
+    assert response.json() == SAFE_502
+    create_spy.assert_not_called()
+    assert memory._conversations == {}

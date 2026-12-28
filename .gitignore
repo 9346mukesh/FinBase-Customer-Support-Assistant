@@ -11,9 +11,6 @@ venv/
 # Allow example environment file
 !.env.example
 
-# ChromaDB
-backend/vector_store/*
-
 # Node
 node_modules/
 dist/

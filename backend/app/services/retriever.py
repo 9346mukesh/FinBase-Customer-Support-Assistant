@@ -1,4 +1,5 @@
 
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -27,7 +28,7 @@ class RetrievedChunk:
 
 
 class Retriever:
-    """Retrieve relevant, non-duplicate document chunks from ChromaDB."""
+    """Retrieve relevant, non-duplicate document chunks from Pinecone."""
 
     def __init__(
         self,
@@ -100,82 +101,108 @@ class Retriever:
         if not cleaned_query:
             raise ValueError("Query must not be empty.")
 
-        if top_k <= 0:
-            raise ValueError("top_k must be greater than zero.")
+        if (
+            isinstance(top_k, bool)
+            or not isinstance(top_k, int)
+            or top_k <= 0
+        ):
+            raise ValueError("top_k must be an integer greater than zero.")
 
-        if max_distance is not None and not 0 <= max_distance <= 2:
-            raise ValueError(
-                "Cosine distance threshold must be between 0 and 2."
-            )
+        if max_distance is not None:
+            if (
+                isinstance(max_distance, bool)
+                or not isinstance(max_distance, (int, float))
+                or not math.isfinite(max_distance)
+                or not 0 <= max_distance <= 2
+            ):
+                raise ValueError(
+                    "Cosine distance threshold must be between 0 and 2."
+                )
 
-        if category is not None and not category.strip():
-            raise ValueError("Category must not be empty.")
+        if category is not None:
+            if not isinstance(category, str) or not category.strip():
+                raise ValueError("Category must not be empty.")
 
-        collection_count = self.vector_store.collection.count()
+        total_count = self.vector_store.count()
 
-        if collection_count == 0:
+        if total_count == 0:
             return []
 
         query_embedding = self.embedding_service.embed_query(
             cleaned_query
         )
 
-        where = None
-
-        if category is not None:
-            where = {"category": category.strip()}
+        cleaned_category = (
+            category.strip() if category is not None else None
+        )
 
         # Begin with five times the requested result count.
-        candidate_k = min(top_k * 5, collection_count)
+        candidate_k = min(top_k * 5, total_count)
+        previous_match_ids: tuple[str, ...] | None = None
+        retrieved_chunks: list[RetrievedChunk] = []
 
         while True:
-            results = self.vector_store.collection.query(
-                query_embeddings=[query_embedding],
-                n_results=candidate_k,
-                where=where,
-                include=[
-                    "documents",
-                    "metadatas",
-                    "distances",
-                ],
+            matches = self.vector_store.query(
+                query_embedding=query_embedding,
+                top_k=candidate_k,
+                category=cleaned_category,
             )
+            match_ids = tuple(match.id for match in matches)
 
-            retrieved_chunks: list[RetrievedChunk] = []
-            seen_keys: set[str] = set()
-
-            documents = results["documents"][0] or []
-            metadatas = results["metadatas"][0] or []
-            distances = results["distances"][0] or []
-
-            for content, metadata, distance in zip(
-                documents,
-                metadatas,
-                distances,
-                strict=True,
+            # Pinecone returns the nearest matches. Repeating the same
+            # ids means a larger candidate window cannot add evidence.
+            if (
+                previous_match_ids is not None
+                and match_ids == previous_match_ids
             ):
+                return retrieved_chunks
+
+            previous_match_ids = match_ids
+            retrieved_chunks = []
+            seen_keys: set[str] = set()
+            reached_distance_limit = False
+
+            for match in matches:
+                distance = float(match.distance)
+
                 if (
                     max_distance is not None
                     and distance > max_distance
                 ):
+                    reached_distance_limit = True
+                    break
+
+                if str(match.metadata.get("document_role", "")) in {
+                    "title",
+                    "toc",
+                }:
                     continue
 
                 deduplication_key = self._get_deduplication_key(
-                    content
+                    match.content
                 )
 
                 if deduplication_key in seen_keys:
                     continue
 
                 seen_keys.add(deduplication_key)
+                metadata = dict(match.metadata or {})
+                source = metadata.get("source")
+
+                if not source:
+                    raise ValueError(
+                        "Retrieved chunk metadata must contain "
+                        "a source filename."
+                    )
 
                 retrieved_chunks.append(
                     RetrievedChunk(
-                        content=content,
-                        source=metadata["source"],
+                        content=match.content,
+                        source=str(source),
                         page=metadata.get("page"),
                         category=metadata.get("category"),
                         chunk_index=metadata.get("chunk_index"),
-                        distance=float(distance),
+                        distance=distance,
                         metadata=metadata,
                     )
                 )
@@ -184,17 +211,20 @@ class Retriever:
                     break
 
             # Return when enough unique chunks are available,
-            # or when the entire collection has been searched.
+            # when no further matches exist, or when the distance
+            # threshold rules out all remaining matches.
             if (
                 len(retrieved_chunks) >= top_k
-                or candidate_k >= collection_count
+                or reached_distance_limit
+                or len(matches) < candidate_k
+                or candidate_k >= total_count
             ):
                 return retrieved_chunks
 
             # Expand the candidate pool and retry.
             candidate_k = min(
                 candidate_k * 2,
-                collection_count,
+                total_count,
             )
 
 

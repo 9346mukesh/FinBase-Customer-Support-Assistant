@@ -73,6 +73,7 @@ class QueryEvaluation:
     hit_at_3: int
     hit_at_5: int
     page_precision_at_5: float
+    chunk_precision_at_5: float
     recall_at_5: float
     reciprocal_rank: float
     retrieved_pages: tuple[SourcePage, ...]
@@ -327,6 +328,33 @@ def get_expected_source_pages(
     ) if question["expected_references"] else set()
 
 
+def get_result_source_pages(result: Any) -> list[SourcePage]:
+    """Return every source page represented by one retrieved chunk."""
+    source = normalize_source(getattr(result, "source", None))
+
+    if not source:
+        return []
+
+    metadata = getattr(result, "metadata", None)
+    raw_pages = metadata.get("pages") if isinstance(metadata, dict) else None
+    pages: list[int] = []
+
+    if isinstance(raw_pages, list):
+        for page in raw_pages:
+            normalized = normalize_page(page)
+
+            if normalized is not None:
+                pages.append(normalized)
+
+    if not pages:
+        normalized = normalize_page(getattr(result, "page", None))
+
+        if normalized is not None:
+            pages.append(normalized)
+
+    return [(source, page) for page in pages]
+
+
 def get_retrieved_source_pages(
     results: list[Any],
 ) -> list[SourcePage]:
@@ -334,23 +362,17 @@ def get_retrieved_source_pages(
     Extract unique source-page pairs while preserving retrieval order.
 
     Multiple chunks from the same PDF page are represented once.
+    A deduplicated chunk contributes every page stored in its metadata.
     """
 
     unique_pages: list[SourcePage] = []
     seen_pages: set[SourcePage] = set()
 
     for result in results:
-        source = normalize_source(result.source)
-        page = normalize_page(result.page)
-
-        if not source or page is None:
-            continue
-
-        source_page = (source, page)
-
-        if source_page not in seen_pages:
-            seen_pages.add(source_page)
-            unique_pages.append(source_page)
+        for source_page in get_result_source_pages(result):
+            if source_page not in seen_pages:
+                seen_pages.add(source_page)
+                unique_pages.append(source_page)
 
     return unique_pages
 
@@ -371,10 +393,10 @@ def find_first_relevant_rank(
     """
 
     for rank, result in enumerate(results, start=1):
-        source = normalize_source(result.source)
-        page = normalize_page(result.page)
-
-        if page is not None and (source, page) in expected_pages:
+        if any(
+            source_page in expected_pages
+            for source_page in get_result_source_pages(result)
+        ):
             return rank
 
     return None
@@ -399,6 +421,38 @@ def calculate_page_precision(
     relevant_pages = retrieved_page_set.intersection(expected_pages)
 
     return len(relevant_pages) / len(retrieved_page_set)
+
+
+def calculate_chunk_precision(
+    results: list[Any],
+    expected_pages: set[SourcePage],
+) -> float:
+    """
+    Calculate precision over retrieved chunks, counting repeats.
+
+    A chunk is relevant when any of its pages is expected. Repeated
+    chunks from the same page stay in the denominator, so boilerplate
+    copies lower precision instead of disappearing through page dedup.
+    """
+
+    considered = [
+        result
+        for result in results
+        if get_result_source_pages(result)
+    ]
+
+    if not considered:
+        return 0.0
+
+    relevant = sum(
+        any(
+            source_page in expected_pages
+            for source_page in get_result_source_pages(result)
+        )
+        for result in considered
+    )
+
+    return relevant / len(considered)
 
 
 def calculate_group_recall(
@@ -443,6 +497,10 @@ def calculate_query_metrics(
         retrieved_pages=retrieved_pages,
         expected_pages=expected_pages,
     )
+    chunk_precision = calculate_chunk_precision(
+        results=results,
+        expected_pages=expected_pages,
+    )
 
     recall = calculate_group_recall(
         retrieved_pages=retrieved_pages,
@@ -473,6 +531,7 @@ def calculate_query_metrics(
         hit_at_3=hit_at_3,
         hit_at_5=hit_at_5,
         page_precision_at_5=precision,
+        chunk_precision_at_5=chunk_precision,
         recall_at_5=recall,
         reciprocal_rank=reciprocal_rank,
         retrieved_pages=tuple(retrieved_pages),
@@ -491,6 +550,7 @@ def calculate_aggregate_metrics(
             "hit@3": 0.0,
             "hit@5": 0.0,
             "page_precision@5": 0.0,
+            "chunk_precision@5": 0.0,
             "recall@5": 0.0,
             "mrr": 0.0,
         }
@@ -501,6 +561,9 @@ def calculate_aggregate_metrics(
         "hit@5": mean(item.hit_at_5 for item in evaluations),
         "page_precision@5": mean(
             item.page_precision_at_5 for item in evaluations
+        ),
+        "chunk_precision@5": mean(
+            item.chunk_precision_at_5 for item in evaluations
         ),
         "recall@5": mean(
             item.recall_at_5 for item in evaluations
@@ -533,6 +596,10 @@ def print_query_results(
     print(
         f"  PagePrecision@5: "
         f"{evaluation.page_precision_at_5:.4f}"
+    )
+    print(
+        f"  ChunkPrecision@5: "
+        f"{evaluation.chunk_precision_at_5:.4f}"
     )
     print(f"  Recall@5: {evaluation.recall_at_5:.4f}")
     print(f"  Reciprocal rank: {evaluation.reciprocal_rank:.4f}")
@@ -578,6 +645,10 @@ def print_summary(
     print(
         "PagePrecision@5: unique retrieved source-page pairs "
         "that match an acceptable reference."
+    )
+    print(
+        "ChunkPrecision@5: retrieved chunks, including repeated pages, "
+        "whose evidence matches an acceptable reference."
     )
     print(
         "Recall@5: proportion of expected evidence requirements "

@@ -31,6 +31,7 @@ class TableContext:
     bbox: tuple[float, float, float, float]
     column_count: int
     page_height: float
+    page_number: int = 0
 
 
 def clean_text(text: str) -> str:
@@ -62,9 +63,11 @@ def _is_table_continuation(
     current_x0, current_y0, current_x1, _ = current_table.bbox
 
     page_height = current_page.rect.height
+    current_page_number = current_page.number + 1
 
     return all(
         [
+            previous.page_number == current_page_number - 1,
             previous_y1 >= previous.page_height * BOTTOM_PAGE_THRESHOLD,
             current_y0 <= page_height * TOP_PAGE_THRESHOLD,
             previous.column_count == current_table.col_count,
@@ -72,6 +75,24 @@ def _is_table_continuation(
             abs(previous_x1 - current_x1) <= POSITION_TOLERANCE,
         ]
     )
+
+
+def _is_repeated_header_row(row: list, headers: list[str]) -> bool:
+    """Check whether a continuation table repeats its header row."""
+
+    if not row:
+        return False
+
+    normalized_row = [
+        str(value).strip().casefold() if value is not None else ""
+        for value in row
+    ]
+    normalized_headers = [
+        str(header).strip().casefold()
+        for header in headers
+    ]
+
+    return normalized_row == normalized_headers
 
 
 def _format_table(
@@ -170,7 +191,7 @@ def extract_tables(
 
         if is_continuation:
             headers = previous_context.headers
-            skip_first_row = False
+            skip_first_row = _is_repeated_header_row(rows[0], headers)
 
         elif table.header.external and table.header.names:
             headers = _normalize_headers(table.header.names)
@@ -194,6 +215,7 @@ def extract_tables(
             bbox=table.bbox,
             column_count=table.col_count,
             page_height=page.rect.height,
+            page_number=page.number + 1,
         )
 
     return (
