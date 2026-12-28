@@ -2,12 +2,26 @@
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib.metadata import version
-from typing import Sequence
+from typing import Any, Sequence
 
 from langchain_core.documents import Document
-from sentence_transformers import SentenceTransformer
 
 from app.config import Settings, get_settings
+
+
+SentenceTransformer: Any = None
+
+
+def _get_sentence_transformer_class() -> Any:
+    """Import sentence-transformers only when embeddings are needed."""
+    global SentenceTransformer
+
+    if SentenceTransformer is None:
+        from sentence_transformers import SentenceTransformer as _SentenceTransformer
+
+        SentenceTransformer = _SentenceTransformer
+
+    return SentenceTransformer
 
 
 @dataclass(frozen=True)
@@ -27,7 +41,8 @@ class EmbeddingService:
         self.model_revision = settings.embedding_model_revision
         self.batch_size = settings.embedding_batch_size
 
-        self.model = SentenceTransformer(
+        transformer_class = _get_sentence_transformer_class()
+        self.model = transformer_class(
             self.model_name,
             revision=self.model_revision,
         )

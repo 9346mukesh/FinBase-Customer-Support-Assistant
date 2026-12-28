@@ -175,6 +175,57 @@ def _get_index_dimension_and_metric(
     )
 
 
+def _extract_namespace_count(stats: Any, namespace: str) -> int:
+    """Read a namespace vector count from Pinecone index stats."""
+    namespaces = _get_field(stats, "namespaces", {}) or {}
+    namespace_key = namespace or "__default__"
+    summary = namespaces.get(namespace_key)
+
+    if summary is not None:
+        return int(_get_field(summary, "vector_count", 0) or 0)
+
+    if namespace:
+        return 0
+
+    return int(_get_field(stats, "total_vector_count", 0) or 0)
+
+
+def get_vector_count() -> int:
+    """Return the configured index vector count without loading embeddings."""
+    settings = get_settings()
+    index_name = settings.pinecone_index_name.strip()
+
+    if not index_name:
+        raise RuntimeError(
+            "PINECONE_INDEX_NAME is not configured. "
+            "Add it to the backend .env file."
+        )
+
+    api_key = (
+        settings.pinecone_api_key.get_secret_value()
+        if settings.pinecone_api_key is not None
+        else ""
+    ).strip()
+
+    if not api_key:
+        raise RuntimeError(
+            "PINECONE_API_KEY is not configured. "
+            "Add it to the backend .env file."
+        )
+
+    client = Pinecone(api_key=api_key)
+
+    if not _index_exists(client, index_name):
+        return 0
+
+    index = client.index(index_name)
+    stats = index.describe_index_stats()
+    return _extract_namespace_count(
+        stats,
+        settings.pinecone_namespace.strip(),
+    )
+
+
 class VectorStore:
     """Manage document embeddings using a Pinecone dense index."""
 
@@ -651,18 +702,7 @@ class VectorStore:
     def count(self) -> int:
         """Return the total number of stored chunks."""
         stats = self.index.describe_index_stats()
-
-        namespaces = _get_field(stats, "namespaces", {}) or {}
-        namespace_key = self.namespace or "__default__"
-        summary = namespaces.get(namespace_key)
-
-        if summary is not None:
-            return int(_get_field(summary, "vector_count", 0) or 0)
-
-        if self.namespace:
-            return 0
-
-        return int(_get_field(stats, "total_vector_count", 0) or 0)
+        return _extract_namespace_count(stats, self.namespace)
 
     def get_collection_count(self) -> int:
         """Return the total number of stored chunks."""

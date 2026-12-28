@@ -4,11 +4,13 @@ os.environ.setdefault("EMBEDDING_MODEL_NAME", "test-model")
 os.environ.setdefault("EMBEDDING_MODEL_REVISION", "test-revision")
 os.environ.setdefault("EMBEDDING_BATCH_SIZE", "16")
 
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 import pytest
 
+from app import main as main_module
 from app.main import app
 from app.routes import chat as chat_route
 from app.services.conversation_memory import ConversationMemory
@@ -148,6 +150,77 @@ def test_health_endpoint_returns_healthy(client):
 
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
+
+
+def test_ready_endpoint_reports_ready(monkeypatch, client):
+    secret = Mock()
+    secret.get_secret_value.return_value = "test-groq-key"
+    monkeypatch.setattr(
+        main_module,
+        "get_settings",
+        lambda: SimpleNamespace(groq_api_key=secret),
+    )
+    monkeypatch.setattr(main_module, "get_vector_count", lambda: 950)
+
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "checks": {
+            "groq_configured": True,
+            "pinecone_ready": True,
+            "vector_count": 950,
+        },
+    }
+
+
+def test_ready_endpoint_reports_not_ready_without_groq(
+    monkeypatch,
+    client,
+):
+    monkeypatch.setattr(
+        main_module,
+        "get_settings",
+        lambda: SimpleNamespace(groq_api_key=None),
+    )
+    monkeypatch.setattr(main_module, "get_vector_count", lambda: 950)
+
+    response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["checks"]["groq_configured"] is False
+
+
+def test_ready_endpoint_reports_not_ready_when_vector_check_fails(
+    monkeypatch,
+    client,
+):
+    secret = Mock()
+    secret.get_secret_value.return_value = "test-groq-key"
+    monkeypatch.setattr(
+        main_module,
+        "get_settings",
+        lambda: SimpleNamespace(groq_api_key=secret),
+    )
+
+    def fail_count():
+        raise RuntimeError("Pinecone unavailable")
+
+    monkeypatch.setattr(main_module, "get_vector_count", fail_count)
+
+    response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "status": "not_ready",
+        "checks": {
+            "groq_configured": True,
+            "pinecone_ready": False,
+            "vector_count": 0,
+        },
+    }
 
 
 @pytest.mark.parametrize("path", ["/chat", "/api/chat"])

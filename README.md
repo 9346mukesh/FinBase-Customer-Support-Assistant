@@ -735,6 +735,14 @@ Deployment checklist:
 3. Build the frontend with `VITE_API_BASE_URL` set to the public backend origin.
 4. Verify all six financial categories, source citations, unsupported-question abstention, follow-up conversations, and recovery after a backend restart from an incognito browser.
 
+### Render deployment notes
+
+- The repository `.python-version` pins Python 3.11 for Render.
+- `backend/requirements.txt` installs CPU-only PyTorch on Linux, avoiding the multi-gigabyte CUDA/NVIDIA packages on Render.
+- App startup is lightweight: the Sentence Transformer model is imported and loaded lazily on the first embedding request, and `GET /ready` checks Pinecone directly without loading the model.
+- A free 512 MB Render instance can still be tight when PyTorch/Sentence Transformers loads on the first chat request. If the service is killed with `Out of memory (used over 512Mi)` during a request, switch the service to a compute plan with at least 2 GB RAM (for example `1c-2g`).
+
+
 ---
 
 ## Limitations

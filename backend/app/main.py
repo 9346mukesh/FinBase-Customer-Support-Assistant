@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 from app.routes.chat import chat, router as chat_router
 from app.schemas.chat_schema import ChatRequest, ChatResponse
-from app.services.vector_store import get_vector_store
+from app.services.vector_store import get_vector_count
 
 
 logger = logging.getLogger(__name__)
@@ -62,7 +62,7 @@ def readiness_check() -> Any:
     }
 
     try:
-        vector_count = get_vector_store().count()
+        vector_count = get_vector_count()
         checks["pinecone_ready"] = vector_count > 0
         checks["vector_count"] = vector_count
     except Exception:
