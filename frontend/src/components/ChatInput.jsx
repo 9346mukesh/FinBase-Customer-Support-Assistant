@@ -28,7 +28,7 @@ export default function ChatInput({
 
   const trimmedValue = value.trim()
   const canSubmit = trimmedValue.length > 0 && !isLoading
-  const placeholder = isFollowUp ? 'Ask a follow-up…' : 'Ask your question...'
+  const placeholder = isFollowUp ? 'Ask a follow-up' : 'Ask a question'
 
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -94,7 +94,7 @@ export default function ChatInput({
                     onClick={onClearTopic}
                     aria-label={`Clear ${activeTopic.label} topic filter`}
                   >
-                    <XIcon size={13} strokeWidth={2.3} />
+                    <XIcon />
                   </button>
                 </span>
               ) : (
@@ -121,7 +121,7 @@ export default function ChatInput({
               {isLoading ? (
                 <span className="spinner" aria-hidden="true" />
               ) : (
-                <ArrowUpIcon size={20} strokeWidth={2} />
+                <ArrowUpIcon />
               )}
             </button>
           </div>

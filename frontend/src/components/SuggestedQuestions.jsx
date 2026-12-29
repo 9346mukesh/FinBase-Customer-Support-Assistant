@@ -31,16 +31,16 @@ function TopicCard({ topic, isActive, disabled, onSelect }) {
     >
       <span className="topic-card__top">
         <span className="topic-card__icon">
-          <TopicIcon size={21} />
+          <TopicIcon />
         </span>
         {isActive ? (
           <span className="topic-card__active">
-            <CheckIcon size={12} strokeWidth={2.6} />
+            <CheckIcon />
             Active
           </span>
         ) : (
           <span className="topic-card__arrow">
-            <ArrowUpRightIcon size={17} />
+            <ArrowUpRightIcon />
           </span>
         )}
       </span>
@@ -62,7 +62,7 @@ export default function SuggestedQuestions({
     return (
       <div className="empty-state__example">
         <span className="example-label" id="example-label">
-          Example customer question
+          Example question
         </span>
         <button
           type="button"
@@ -72,12 +72,12 @@ export default function SuggestedQuestions({
           aria-describedby="example-label"
         >
           <span className="example-card__icon">
-            <QuestionBubbleIcon size={20} />
+            <QuestionBubbleIcon />
           </span>
           <span className="example-card__text">{EXAMPLE_QUESTION}</span>
           <span className="example-card__action">
             <span className="example-card__action-text">Use this question</span>
-            <ArrowRightIcon size={17} />
+            <ArrowRightIcon />
           </span>
         </button>
       </div>

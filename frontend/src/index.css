@@ -1,43 +1,47 @@
 :root {
   color-scheme: light;
 
-  /* Core palette: a well-kept policy ledger on an evergreen desk. */
-  --evergreen-950: #0b1f19;
-  --evergreen-900: #10281f;
-  --evergreen-800: #173e31;
-  --evergreen-700: #245545;
-  --evergreen-100: #e6eee6;
-  --evergreen-50: #f0f5f0;
+  /* Neutral ramp: warm paper and ink, with evergreen as the single accent. */
+  --panel: #141714;
+  --panel-raised: #1c201c;
+  --bone: #f3f1ea;
+  --paper: #fbf9f3;
+  --paper-raised: #eae7dd;
 
-  --bone: #f2f0e7;
-  --bone-deep: #e9e6da;
-  --paper: #fffdf8;
-  --cream: #f7f2e6;
+  --ink: #1b211d;
+  --ink-soft: #55605a;
+  --ink-muted: #667069;
+  --line: rgba(27, 33, 29, 0.1);
+  --line-strong: rgba(27, 33, 29, 0.16);
 
-  --ink: #17241f;
-  --ink-soft: #56645d;
-  --ink-faint: #7c8881;
-  --line: #dddacf;
-  --line-strong: #c9c5b8;
+  --panel-text: #f3efe4;
+  --panel-secondary: #b9b7ac;
+  --panel-muted: #8d8d84;
+  --panel-line: rgba(243, 239, 228, 0.1);
+  --panel-line-strong: rgba(243, 239, 228, 0.16);
+  --panel-surface: rgba(243, 239, 228, 0.05);
+  --panel-surface-hover: rgba(243, 239, 228, 0.085);
 
-  --marigold-300: #f8c57a;
-  --marigold-400: #f3b255;
-  --marigold-500: #e29a34;
-  --marigold-700: #8f530a;
-  --marigold-50: #fbf0dd;
+  --accent: #1c4a3a;
+  --accent-strong: #143a2d;
+  --accent-soft: #e4ece6;
 
-  --danger-700: #7a2e23;
-  --danger-600: #ad4234;
-  --danger-100: #f8e7e2;
+  --marigold: #e8a33d;
+  --marigold-ink: #7a4a08;
+  --marigold-soft: #fbf0dd;
+
+  --danger: #a3402f;
+  --danger-ink: #7a2e23;
+  --danger-soft: #f9ebe7;
 
   --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-sans: 'Manrope', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
-  --shadow-composer:
-    0 18px 40px -24px rgba(11, 31, 25, 0.35),
-    0 2px 6px rgba(11, 31, 25, 0.04);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-feedback: 140ms;
+  --dur-menu: 200ms;
+  --dur-enter: 320ms;
 
   font-family: var(--font-sans);
   font-synthesis: none;
@@ -114,13 +118,13 @@ svg {
 }
 
 ::selection {
-  background: var(--marigold-300);
-  color: var(--evergreen-950);
+  background: var(--marigold);
+  color: var(--panel);
 }
 
 :focus-visible {
-  outline: 3px solid var(--evergreen-800);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .sr-only {

@@ -63,7 +63,7 @@ function AssistantMessage({ message }) {
         </div>
 
         <div className={statusClass}>
-          <StatusIcon size={14} />
+          <StatusIcon />
           {statusLabel}
         </div>
 

@@ -1,6 +1,6 @@
 function IconBase({
-  size = 20,
-  strokeWidth = 1.8,
+  size = 16,
+  strokeWidth = 1.5,
   className = '',
   children,
 }) {

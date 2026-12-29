@@ -13,7 +13,7 @@ export default function ErrorMessage({ error, onRetry, disabled = false }) {
 
         <div className="error-card" role="alert">
           <span className="error-card__icon">
-            <AlertCircleIcon size={19} />
+            <AlertCircleIcon />
           </span>
           <div className="error-card__body">
             <p className="error-card__title">That answer didn&apos;t go through</p>
@@ -24,7 +24,7 @@ export default function ErrorMessage({ error, onRetry, disabled = false }) {
               onClick={onRetry}
               disabled={disabled}
             >
-              <RefreshIcon size={15} />
+              <RefreshIcon />
               Try again
             </button>
           </div>

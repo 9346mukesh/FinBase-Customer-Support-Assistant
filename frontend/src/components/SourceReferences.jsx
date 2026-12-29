@@ -84,7 +84,7 @@ function SourceCard({ source, messageId, index }) {
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="source-card__icon">
-          <FileTextIcon size={17} />
+          <FileTextIcon />
         </span>
 
         <span className="source-card__summary">
@@ -101,7 +101,7 @@ function SourceCard({ source, messageId, index }) {
         </span>
 
         <span className="source-card__toggle" aria-hidden="true">
-          <ChevronDownIcon size={18} />
+          <ChevronDownIcon />
         </span>
       </button>
 
@@ -131,7 +131,7 @@ export default function SourceReferences({ sources, messageId }) {
     >
       <div className="sources__header">
         <h4 className="sources__title">
-          <FilesIcon size={16} />
+          <FilesIcon />
           Sources
           <span className="sources__count">{sources.length}</span>
         </h4>

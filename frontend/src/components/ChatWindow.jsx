@@ -45,12 +45,11 @@ function Welcome({ onUseExample, disabled }) {
 
         <div className="empty-state__copy">
           <h2 className="empty-state__title" id="welcome-title">
-            Hello! Ask me anything about FinBase&apos;s financial products and
-            services.
+            Ask about FinBase products and services
           </h2>
           <p className="empty-state__lede">
-            I&apos;ll search official FinBase policies and attach the sources
-            to every answer, so you can check the details yourself.
+            Every answer is grounded in official FinBase policy documents, with
+            the sources attached so you can check the details.
           </p>
         </div>
       </div>
@@ -114,14 +113,14 @@ export default function ChatWindow({
                 <h2 className="chat-header__title">FinBase Assistant</h2>
                 {isFollowUp ? (
                   <span className="follow-up-badge">
-                    <FollowUpIcon size={13} />
+                    <FollowUpIcon />
                     Follow-up
                   </span>
                 ) : null}
               </div>
               <p className="chat-header__subtitle">
-                <ShieldCheckIcon size={13} />
-                <span>Answers grounded in official FinBase documents</span>
+                <ShieldCheckIcon />
+                <span>Policy answers with sources attached</span>
               </p>
             </div>
           </div>
@@ -133,7 +132,7 @@ export default function ChatWindow({
             disabled={!canReset}
             aria-label="Start a new conversation"
           >
-            <PlusIcon size={16} strokeWidth={2.1} />
+            <PlusIcon />
             <span className="new-chat-button__label">New conversation</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 export default function BrandMark({
-  size = 38,
+  size = 40,
   tone = 'marigold',
   className = '',
 }) {
@@ -15,7 +15,7 @@ export default function BrandMark({
         height={Math.round(size * 0.62)}
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.5"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         focusable="false"

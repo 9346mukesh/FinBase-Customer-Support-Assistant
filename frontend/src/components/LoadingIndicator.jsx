@@ -16,7 +16,7 @@ export default function LoadingIndicator() {
             <span />
             <span />
           </span>
-          <span>Searching FinBase policies and checking sources…</span>
+          <span>Searching FinBase policies</span>
         </div>
       </div>
     </li>

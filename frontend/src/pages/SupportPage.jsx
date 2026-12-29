@@ -113,9 +113,9 @@ export default function SupportPage() {
         <Header />
 
         <div className="help-panel__intro">
-          <h2 className="help-panel__title">How can we help you?</h2>
+          <h2 className="help-panel__title">The FinBase policy desk</h2>
           <p className="help-panel__lede">
-            Ask questions about FinBase financial products and services.
+            Ask about FinBase financial products and services.
           </p>
         </div>
 
@@ -127,9 +127,9 @@ export default function SupportPage() {
         />
 
         <footer className="help-panel__note">
-          <ShieldCheckIcon size={20} className="help-panel__note-icon" />
+          <ShieldCheckIcon className="help-panel__note-icon" />
           <p>
-            <strong>Answers with receipts.</strong>
+            <strong>Answers with receipts</strong>
             Every reply is grounded in official FinBase policy documents, with
             its sources attached.
           </p>
